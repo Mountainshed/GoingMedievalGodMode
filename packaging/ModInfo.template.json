@@ -1,0 +1,11 @@
+{
+    "id": "godmode.going_medieval_god_mode",
+    "name": "God Mode (BepInEx plugin)",
+    "description": "Full god-mode toolkit: instant build/deconstruct/mining/harvest, item spawner, invincible settlers, needs/mood/skills, research unlocks, seasons, weather, events and game speed. REQUIRES BepInEx 5 (x64): after subscribing, run Install-GodMode-Plugin.cmd from this mod's folder. This Workshop entry carries the plugin files only; enabling or disabling it in the in-game mod list does not turn the plugin on or off.",
+    "author": "{{AUTHOR}}",
+    "modVersion": "{{VERSION}}",
+    "gameVersion": "{{GAME_VERSION}}",
+    "tags": [
+        "General"
+    ]
+}

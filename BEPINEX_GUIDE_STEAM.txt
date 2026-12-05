@@ -1,0 +1,131 @@
+GUIDE TITLE: BepInEx for Going Medieval: A Friendly Beginner's Guide
+
+======== NEW SECTION: Introduction ========
+
+Never modded a game before? You're in the right place. Setting up BepInEx comes down to downloading a zip file and dragging what's inside it into a folder. There's no coding and no complicated setup, and most people are done in about five minutes.
+
+You only have to do it once. After that, adding a mod is usually just copying a file.
+
+======== NEW SECTION: What BepInEx Is and Why It Matters for Going Medieval ========
+
+[b]BepInEx is a small, free mod loader.[/b] It works with games made in the Unity engine, and Going Medieval is one of them. When you start the game, BepInEx starts alongside it and loads any mods you've added.
+
+It doesn't overwrite or permanently change the game's original files. It sits next to them, which makes it a safe thing to try: if you ever change your mind, you can take it back out.
+
+[b]Why would you want it?[/b] Going Medieval already supports Steam Workshop mods, and those are great for adding items or changing numbers like costs and build times. They can't add new code to the game, though, and that's where BepInEx comes in. It makes room for things like:
+
+[list]
+[*]Quality-of-life features the game doesn't have
+[*]New mechanics
+[*]New windows, buttons, and hotkeys
+[/list]
+
+My God Mode and Sidearms mods both rely on it.
+
+Once BepInEx is set up, it works for other BepInEx 5 mods for Going Medieval too. You won't need to install it again for each one.
+
+======== NEW SECTION: Where to Download It ========
+
+Get it from the official page:
+
+[url=https://github.com/BepInEx/BepInEx/releases]https://github.com/BepInEx/BepInEx/releases[/url]
+
+You'll see a long list of files there. Don't worry, you only need one of them:
+
+[list]
+[*][b]Download this:[/b] the latest stable BepInEx 5 file for 64-bit Windows, named [i]BepInEx_win_x64_5.4.x.x.zip[/i]. The x's are just version numbers, so yours will have digits there.
+[*][b]Skip these:[/b] anything labelled BepInEx 6, Pre-release, or Bleeding Edge. Mods made for BepInEx 5 generally won't work with them.
+[*][b]Also skip:[/b] files with [i]x86[/i], [i]linux[/i], or [i]macos[/i] in the name.
+[/list]
+
+If a BepInEx 6 pre-release is at the top of the page, scroll down until you reach the newest release starting with 5.4. The files are under [b]Assets[/b], which you may need to click to open.
+
+======== NEW SECTION: Step-by-Step Installation ========
+
+Close Going Medieval first, then take these one at a time.
+
+[h3]Step 1: Download the zip[/h3]
+
+Download the latest stable BepInEx 5 [i]win_x64[/i] zip from the official page in the section above.
+
+[h3]Step 2: Open your Going Medieval folder[/h3]
+
+The quickest way is through Steam:
+
+[olist]
+[*]Right-click [b]Going Medieval[/b] in your Steam library.
+[*]Choose [b]Manage[/b], then [b]Browse local files[/b].
+[/olist]
+
+The folder that opens is the one you want. You should see [i]Going Medieval.exe[/i] in it.
+
+[h3]Step 3: Extract the zip into that folder[/h3]
+
+[olist]
+[*]Open the zip you downloaded.
+[*]Select everything inside it.
+[*]Drag it all into the Going Medieval folder.
+[/olist]
+
+If Windows asks for permission, that's normal for games stored in Program Files. Click [b]Continue[/b].
+
+When you're done, these should all be side by side:
+
+[list]
+[*][i]Going Medieval.exe[/i]
+[*][i]winhttp.dll[/i]
+[*]the [i]BepInEx[/i] folder
+[/list]
+
+The most common mistake is ending up with an extra folder, such as [i]BepInEx_win_x64_5.4.x.x[/i], with everything tucked inside it. If that happens, just move its contents up one level.
+
+Windows sometimes hides file endings, so you might see [i]winhttp[/i] instead of [i]winhttp.dll[/i]. It's the same file.
+
+[h3]Step 4: Start the game once, then close it[/h3]
+
+Launch Going Medieval, wait for the main menu, and quit. On this first launch, BepInEx creates its [i]plugins[/i] and [i]config[/i] folders for you.
+
+That's BepInEx installed. The hard part is over, and it wasn't very hard!
+
+[h3]Step 5: Add your mods[/h3]
+
+Put your mods' [i].dll[/i] files into:
+
+[i]Going Medieval\BepInEx\plugins[/i]
+
+If a mod comes with its own folder, keep it together and put the whole folder in there.
+
+[b]Installing a BepInEx mod from the Steam Workshop?[/b] Subscribing downloads the mod, but Steam can't put it into the [i]plugins[/i] folder for you. Check that mod's description for its last step. God Mode, for example, includes an installer you double-click.
+
+Mods run code on your computer, so stick to sources and authors you trust, just as you would with any other download.
+
+======== NEW SECTION: How to Run It Once Your Mods Are Installed ========
+
+There's nothing extra to run. No separate launcher, no script, and no extra step to remember.
+
+Start Going Medieval the way you always do, through Steam or your usual shortcut. BepInEx loads everything in the background.
+
+[b]To check that it's working:[/b]
+
+[list]
+[*]Look for a file named [i]LogOutput.log[/i] in the [i]BepInEx[/i] folder. If its date matches your last launch, BepInEx is running.
+[*]Open that file in Notepad and look for a line that says [i]Loading[/i] followed by your mod's name.
+[*]Or just check in game. For example, God Mode adds a button to the screen once you've loaded a colony.
+[/list]
+
+[b]If something isn't working:[/b]
+
+[list]
+[*][b]No log file?[/b] Check that [i]winhttp.dll[/i] is right next to [i]Going Medieval.exe[/i].
+[*][b]There's a log, but no mod?[/b] Check that the mod's [i].dll[/i] is inside [i]BepInEx\plugins[/i].
+[*][b]A mod stopped working after a game update?[/b] See if its author has posted a new version.
+[*][b]Want to turn BepInEx off?[/b] Close the game and move [i]winhttp.dll[/i] out of the game folder. Put it back to turn it on again.
+[/list]
+
+Backing up any save you care about before trying a new mod is always a good habit.
+
+======== NEW SECTION: Thank You to the BepInEx Developers ========
+
+A sincere thank you to the BepInEx team and everyone who has contributed to it. They build and maintain this tool and share it with the gaming community as free, open-source software.
+
+Mods like mine, and the modding scenes around so many other Unity games, wouldn't be possible without their hard work. If you enjoy what modding adds to your games, they deserve a big part of the credit. Thank you!

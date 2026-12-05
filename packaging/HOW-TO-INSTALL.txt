@@ -1,0 +1,32 @@
+GOING MEDIEVAL GOD MODE - INSTALLATION
+=====================================
+
+This is a BepInEx 5 code plugin. Going Medieval's built-in mod loader cannot load code,
+so this Workshop item only delivers the files; one extra step installs the plugin.
+
+1) Install BepInEx 5 (x64) - once
+   - Download BepInEx_win_x64_5.4.x.zip from https://github.com/BepInEx/BepInEx/releases
+   - Extract its contents into your game folder, next to "Going Medieval.exe"
+     (usually C:\Program Files (x86)\Steam\steamapps\common\Going Medieval)
+   - Start the game once and quit.
+
+2) Install the plugin
+   EASY:   double-click Install-GodMode-Plugin.cmd in this folder.
+   MANUAL: copy the "BepInEx" folder from this Workshop folder into the game folder
+           and merge it (the DLL must end up at
+           Going Medieval\BepInEx\plugins\GoingMedievalGodMode\GoingMedievalGodMode.dll).
+
+   This Workshop folder is:
+   Steam\steamapps\workshop\content\1029780\<this item's id>\
+
+3) Play
+   - Load a colony, press F8 or click the "God Mode" button.
+   - Options > Game > "God Mode Interface" turns the whole interface on/off (default key F9).
+
+UPDATING:   after a Workshop update, run Install-GodMode-Plugin.cmd again.
+REMOVING:   powershell -ExecutionPolicy Bypass -File Install-GodMode-Plugin.ps1 -Uninstall
+            (or delete Going Medieval\BepInEx\plugins\GoingMedievalGodMode).
+
+SAVE SAFETY: the plugin never adds custom data to saves. Saves keep loading after the plugin
+or BepInEx is removed. Only the "Ignore Structural Stability" toggle (off by default) can leave
+unsupported structures that may collapse later.

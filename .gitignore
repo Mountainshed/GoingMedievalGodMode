@@ -1,0 +1,28 @@
+# Local machine paths and settings
+Directory.Build.props
+*.user
+.vs/
+.vscode/
+.claude/settings.local.json
+.env
+.env.*
+
+# Build output and packaged releases
+bin/
+obj/
+dist/
+*.dll
+*.exe
+*.pdb
+*.zip
+
+# Backups, rollback copies and logs
+*.bak
+*.orig
+*.old
+*~
+*.log
+
+# Never commit game / BepInEx binaries or game data
+**/Going Medieval_Data/
+**/BepInEx/core/
