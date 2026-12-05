@@ -109,6 +109,13 @@ The generated JSON is not committed: it is derived from the game's data, so buil
 
 Output: `dist\Workshop\CheapColony\` and `dist\CheapColony-<version>.zip`. Description: [CHEAP_COLONY_WORKSHOP.md](CHEAP_COLONY_WORKSHOP.md).
 
+## License
+
+The code and documentation in this repository are released under the [MIT License](LICENSE),
+Copyright (c) 2026 Tarkan Rider. The license covers this project's own files only. It does not cover Going Medieval,
+its code, data or assets, or BepInEx, HarmonyX and other tools, which belong to their respective owners and keep
+their own licenses.
+
 ## Logs
 
 * `BepInEx\LogOutput.log`: BepInEx's own log, overwritten on every launch
