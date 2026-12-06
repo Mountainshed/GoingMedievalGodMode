@@ -11,6 +11,9 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>embedded</DebugType>
+    <!-- Record source paths as /_/ in the embedded debug info, so builds never carry the builder's folders or user name. -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <!-- Game assemblies are compiled for a slightly different mscorlib; silence the resulting benign conflicts. -->
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277;MSB3243</MSBuildWarningsAsMessages>
   </PropertyGroup>
