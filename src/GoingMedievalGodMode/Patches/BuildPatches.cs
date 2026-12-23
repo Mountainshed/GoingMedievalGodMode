@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Reflection;
-using System.Reflection.Emit;
 using GoingMedievalGodMode.Core;
 using GoingMedievalGodMode.Features.Build;
 using HarmonyLib;
@@ -116,7 +114,7 @@ namespace GoingMedievalGodMode.Patches
     }
 
     // ---------------------------------------------------------------------------------------------------------
-    // Ignore Structural Stability (experimental, opt-in). Three narrow hooks; stability propagation math is untouched.
+    // Ignore Structural Stability (experimental, opt-in). Narrow hooks only; stability propagation math is untouched.
     // ---------------------------------------------------------------------------------------------------------
 
     /// <summary>Blueprints count as supported, so settlers (and "Complete All") will build them.</summary>
@@ -143,41 +141,40 @@ namespace GoingMedievalGodMode.Patches
     }
 
     /// <summary>
-    /// Player placement rejects zero-stability blueprints in MouseUpSpawnInitializeBuildings. Only that call site is
-    /// redirected (enemy siege placement and all stability maths keep the real value).
+    /// Player placement removes zero-stability blueprints right after StabilityManager.PlaceBlueprints, before the first
+    /// one is put on the map. Only lookups inside that window are raised, so all other stability maths keep the real value.
+    /// MouseUpSpawnInitializeBuildings itself must NOT be patched: rewriting it with Harmony breaks the exits of its
+    /// nested using/foreach blocks, and every wall and floor is then placed twice.
     /// </summary>
-    [HarmonyPatch(typeof(BuildingPlacementManager), "MouseUpSpawnInitializeBuildings")]
+    internal static class PlacementWindow
+    {
+        private static int openFrame = -1;
+        public static bool IsOpen => openFrame == UnityEngine.Time.frameCount;
+        public static void Open() => openFrame = BuildFeatures.IgnoreStability ? UnityEngine.Time.frameCount : -1;
+        public static void Close() => openFrame = -1;
+    }
+
+    [HarmonyPatch(typeof(StabilityManager), nameof(StabilityManager.PlaceBlueprints))]
+    internal static class PlacementWindowOpenPatch
+    {
+        private static void Postfix() => PlacementWindow.Open();
+    }
+
+    [HarmonyPatch(typeof(BuildingPlacementManager), "ObjectPlacedOnMap")]
+    internal static class PlacementWindowClosePatch
+    {
+        private static void Prefix() => PlacementWindow.Close();
+    }
+
+    [HarmonyPatch(typeof(StabilityManager), nameof(StabilityManager.GetBlueprintStability), typeof(Vec3Int))]
     internal static class StabilityPlacementPatch
     {
-        private static readonly MethodInfo Original =
-            AccessTools.Method(typeof(StabilityManager), nameof(StabilityManager.GetBlueprintStability), new[] { typeof(Vec3Int) });
-
-        private static readonly MethodInfo Replacement =
-            AccessTools.Method(typeof(StabilityPlacementPatch), nameof(PlacementStability));
-
-        private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        private static void Postfix(ref byte __result)
         {
-            var replaced = 0;
-            foreach (var instruction in instructions)
+            if (__result == 0 && PlacementWindow.IsOpen)
             {
-                if (Original != null && instruction.Calls(Original))
-                {
-                    replaced++;
-                    yield return new CodeInstruction(OpCodes.Call, Replacement) { labels = instruction.labels, blocks = instruction.blocks };
-                    continue;
-                }
-                yield return instruction;
+                __result = 1;
             }
-            if (replaced == 0)
-            {
-                Plugin.Log.LogWarning("[Build] Stability placement hook found no call site; 'Ignore Stability' will not keep unsupported blueprints.");
-            }
-        }
-
-        private static byte PlacementStability(StabilityManager manager, Vec3Int position)
-        {
-            var value = manager.GetBlueprintStability(position);
-            return BuildFeatures.IgnoreStability && value == 0 ? (byte)1 : value;
         }
     }
 }

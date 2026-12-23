@@ -26,6 +26,8 @@ namespace GoingMedievalGodMode.Features.Research
     {
         private static readonly MethodInfo ActivateMethod = AccessTools.Method(typeof(ResearchManager), "OnResearchActivated",
             new[] { typeof(ResearchNodeInstance), typeof(bool), typeof(bool) });
+        private static readonly MethodInfo DeactivateMethod = AccessTools.Method(typeof(ResearchManager), "OnResearchDeactivated",
+            new[] { typeof(ResearchNodeInstance) });
 
         public static bool DebugAllUnlocked => Game.TryGet<ResearchController>(out var c) && c.DebugAllUnlocked;
 
@@ -56,10 +58,40 @@ namespace GoingMedievalGodMode.Features.Research
                 {
                     return false;
                 }
+                var keep = Entries().Select(e => e.Node).Where(n => n.IsActivated && !n.UnlockedUsingDebug).ToList();
                 controller.ActivateAllResearch();
+                RestoreDropped(keep);
                 Plugin.Log.LogInfo("[Research] Debug-unlocked research reverted (native)");
                 return true;
             }, false);
+        }
+
+        /// <summary>
+        /// The native revert also locks every child of a reverted node, including nodes the player already had (a single
+        /// unlock whose parent was not researched). That lock keeps the node's research cost booked, so each dropped node
+        /// is first deactivated (releases the cost) and then activated again (books it once).
+        /// </summary>
+        private static void RestoreDropped(List<ResearchNodeInstance> keep)
+        {
+            var dropped = keep.Where(n => !n.IsActivated).ToList();
+            if (dropped.Count == 0)
+            {
+                return;
+            }
+            if (ActivateMethod == null || DeactivateMethod == null || !Game.TryGet<ResearchManager>(out var manager))
+            {
+                Plugin.Log.LogWarning($"[Research] Revert also locked {dropped.Count} earlier unlock(s); could not restore them.");
+                return;
+            }
+            foreach (var node in dropped)
+            {
+                DeactivateMethod.Invoke(manager, new object[] { node });
+            }
+            foreach (var node in dropped)
+            {
+                ActivateMethod.Invoke(manager, new object[] { node, false, true });
+            }
+            Plugin.Log.LogInfo($"[Research] Kept {dropped.Count} earlier unlock(s) that the native revert had locked");
         }
 
         public static List<ResearchEntry> Entries()

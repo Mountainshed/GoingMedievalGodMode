@@ -14,7 +14,7 @@ namespace GoingMedievalGodMode
     {
         public const string Guid = "goingmedieval.godmode";
         public const string Name = "Going Medieval God Mode";
-        public const string Version = "1.0.2";
+        public const string Version = "1.0.3";
 
         internal static ManualLogSource Log { get; private set; }
 
