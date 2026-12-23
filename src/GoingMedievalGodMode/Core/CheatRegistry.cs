@@ -45,8 +45,6 @@ namespace GoingMedievalGodMode.Core
     {
         private static readonly List<ICheat> Cheats = new List<ICheat>();
 
-        public static IReadOnlyList<ICheat> All => Cheats;
-
         public static T Register<T>(T cheat) where T : ICheat
         {
             if (Cheats.Any(c => c.Id == cheat.Id))

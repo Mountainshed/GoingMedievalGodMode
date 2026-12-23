@@ -47,5 +47,5 @@ Disable it in the Mods menu any time to go back to normal costs. Your save keeps
 
 [h2]Compatibility[/h2]
 This mod only patches the fields it changes (costs, build times, research books, production times, growth phases, the XP cap multiplier). Other mods that change different things work alongside it. If another mod changes the same values, the one lower in the load order wins.
-Built for Going Medieval 1.2.20.
+Built for Going Medieval 1.2.30.
 ```

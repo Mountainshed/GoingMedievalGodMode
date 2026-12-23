@@ -8,7 +8,6 @@ namespace GoingMedievalGodMode.UI
         public static readonly Color Gold = new Color(0.86f, 0.70f, 0.36f);
         public static readonly Color Text = new Color(0.93f, 0.90f, 0.84f);
         public static readonly Color Muted = new Color(0.66f, 0.63f, 0.58f);
-        public static readonly Color Danger = new Color(0.85f, 0.35f, 0.30f);
         public static readonly Color Active = new Color(0.45f, 0.78f, 0.42f);
 
         private static bool built;
@@ -53,7 +52,7 @@ namespace GoingMedievalGodMode.UI
 
             Badge = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter,
+                fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false,
                 padding = new RectOffset(6, 6, 2, 2), margin = new RectOffset(2, 2, 3, 3)
             };
             Badge.normal.background = badge;

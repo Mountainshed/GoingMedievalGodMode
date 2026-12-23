@@ -202,19 +202,10 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
         }
 
-        public static bool SpawnAtCameraCenter(Resource res, int amount)
-        {
-            if (!TryRaycast(new Vector3(Screen.width / 2f, Screen.height / 2f, 0f), out var point))
-            {
-                Fail("Camera centre is not over the ground — point the camera at the map.");
-                return false;
-            }
-            return Spawn(res, amount, point);
-        }
+        public static bool SpawnAtCameraCenter(Resource res, int amount) =>
+            RunAtCameraCenter(point => Spawn(res, amount, point));
 
         public static bool HasSelection => selected != null;
-
-        public static string SelectionName => selected != null ? selected.name : null;
 
         public static bool SpawnAtSelection(Resource res, int amount)
         {

@@ -40,21 +40,19 @@ namespace GoingMedievalGodMode.Core
 
         private static List<Binding> all;
 
-        public static Binding Panel { get; private set; }
-        public static Binding Interface { get; private set; }
         public static IReadOnlyList<Binding> All => all;
 
         public static void Init()
         {
-            Panel = new Binding("Open / close window", ModConfig.TogglePanelKey);
-            Interface = new Binding("God Mode Interface on / off", ModConfig.ToggleInterfaceKey);
-            all = new List<Binding> { Panel, Interface };
+            var panel = new Binding("Open / close window", ModConfig.TogglePanelKey);
+            var toggleInterface = new Binding("God Mode Interface on / off", ModConfig.ToggleInterfaceKey);
+            all = new List<Binding> { panel, toggleInterface };
 
             // A hand-edited config could put both actions on one key; keep the interface toggle usable.
-            if (Panel.Key == Interface.Key && Panel.Key != KeyCode.None)
+            if (panel.Key == toggleInterface.Key && panel.Key != KeyCode.None)
             {
-                var fallback = Panel.Key == KeyCode.F9 ? KeyCode.F11 : KeyCode.F9;
-                Plugin.Log.LogWarning($"[Hotkeys] TogglePanelKey and ToggleInterfaceKey are both {Panel.Key}; " +
+                var fallback = panel.Key == KeyCode.F9 ? KeyCode.F11 : KeyCode.F9;
+                Plugin.Log.LogWarning($"[Hotkeys] TogglePanelKey and ToggleInterfaceKey are both {panel.Key}; " +
                                       $"resetting ToggleInterfaceKey to {fallback}.");
                 ModConfig.ToggleInterfaceKey.Value = fallback;
             }

@@ -19,8 +19,8 @@ namespace GoingMedievalGodMode.UI
         /// <summary>Approximate height available to the active tab (window minus header, status bar and tab strip).</summary>
         public static float ContentHeight { get; private set; } = 500f;
 
-        private readonly List<ITab> tabs;
-        private readonly SettingsTab settingsTab;
+        private List<ITab> tabs;
+        private SettingsTab settingsTab;
         private Rect rect;
         private Vector2 scroll;
         private int currentTab;
@@ -30,6 +30,23 @@ namespace GoingMedievalGodMode.UI
         private GUIStyle gripStyle;
 
         public GodModeWindow()
+        {
+            CreateTabs();
+            currentTab = ModConfig.RememberLastTab.Value ? Mathf.Clamp(ModConfig.LastTab.Value, 0, tabs.Count - 1) : 0;
+            rect = new Rect(ModConfig.WindowX.Value, ModConfig.WindowY.Value, ModConfig.WindowWidth.Value, ModConfig.WindowHeight.Value);
+        }
+
+        /// <summary>
+        /// Hides the window and starts with fresh tabs. Tabs cache live game objects (research nodes, settlers), which
+        /// belong to one loaded colony and must never be reused for the next one.
+        /// </summary>
+        public void ResetForSceneChange()
+        {
+            Hide();
+            CreateTabs();
+        }
+
+        private void CreateTabs()
         {
             settingsTab = new SettingsTab(this);
             tabs = new List<ITab>
@@ -41,8 +58,6 @@ namespace GoingMedievalGodMode.UI
                 new WorldTab(),
                 settingsTab,
             };
-            currentTab = ModConfig.RememberLastTab.Value ? Mathf.Clamp(ModConfig.LastTab.Value, 0, tabs.Count - 1) : 0;
-            rect = new Rect(ModConfig.WindowX.Value, ModConfig.WindowY.Value, ModConfig.WindowWidth.Value, ModConfig.WindowHeight.Value);
         }
 
         public bool Visible { get; private set; }

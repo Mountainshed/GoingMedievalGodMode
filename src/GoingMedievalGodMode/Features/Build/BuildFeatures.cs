@@ -97,7 +97,7 @@ namespace GoingMedievalGodMode.Features.Build
 
         /// <summary>
         /// Mirrors the native "finishAllBluerpints" dev command: collects all unfinished/blueprint buildings,
-        /// completes them bottom-up, and retries ones that lack support until nothing more can be completed.
+        /// completes the supported ones, and retries the rest as they gain support until nothing more can be completed.
         /// </summary>
         public static int CompleteAllBlueprints()
         {

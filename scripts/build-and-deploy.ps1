@@ -110,7 +110,7 @@ else {
 Write-Step 'Staging Steam Workshop package'
 if ([string]::IsNullOrWhiteSpace($GameVersion)) {
     # The game's build string lives in globalgamemanagers; fall back to the last verified version.
-    $GameVersion = '1.2.20'
+    $GameVersion = '1.2.30'
     $ggm = Join-Path $GameDir 'Going Medieval_Data\globalgamemanagers'
     if (Test-Path $ggm) {
         $bytes = [System.IO.File]::ReadAllBytes($ggm)

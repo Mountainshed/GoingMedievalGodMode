@@ -63,6 +63,10 @@ namespace GoingMedievalGodMode.UI.Tabs
             {
                 GUILayout.Label("Research data is not available yet — open the research screen once, then press Refresh.", Styles.MutedLabel);
             }
+            else if (shown.Count == 0)
+            {
+                GUILayout.Label(term.Length > 0 ? "Nothing matches." : "Everything is already researched.", Styles.MutedLabel);
+            }
             foreach (var entry in shown)
             {
                 GUILayout.BeginHorizontal();

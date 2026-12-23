@@ -17,7 +17,7 @@ param(
     [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Going Medieval',
     [string]$Author = 'Tarkan Rider',
     [string]$Version = '1.0.0',
-    [string]$GameVersion = '1.2.20',
+    [string]$GameVersion = '1.2.30',
     [switch]$CopyToModsFolder
 )
 

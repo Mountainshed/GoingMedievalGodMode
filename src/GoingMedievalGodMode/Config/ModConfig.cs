@@ -8,8 +8,6 @@ namespace GoingMedievalGodMode.Config
     /// </summary>
     internal static class ModConfig
     {
-        public static ConfigFile File { get; private set; }
-
         // General
         public static ConfigEntry<bool> EnableGodModeUI;
         public static ConfigEntry<KeyCode> TogglePanelKey;
@@ -30,8 +28,6 @@ namespace GoingMedievalGodMode.Config
 
         public static void Bind(ConfigFile cfg)
         {
-            File = cfg;
-
             EnableGodModeUI = cfg.Bind("General", "EnableGodModeUI", true,
                 "Master switch for the God Mode HUD button and window. Also exposed in-game under Options > Game > 'God Mode Interface'.");
             TogglePanelKey = cfg.Bind("General", "TogglePanelKey", KeyCode.F8,

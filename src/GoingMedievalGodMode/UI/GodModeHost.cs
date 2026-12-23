@@ -18,6 +18,7 @@ namespace GoingMedievalGodMode.UI
         private const int GuiDepth = -1000; // draw above other IMGUI overlays
 
         private GodModeWindow window;
+        private ClickBlocker clickBlocker;
         private bool hudContext;
         private string lastContextReason = "init";
 
@@ -32,12 +33,16 @@ namespace GoingMedievalGodMode.UI
         {
             Instance = this;
             window = new GodModeWindow();
+            clickBlocker = Safe.Run("Host.ClickBlocker", () => new ClickBlocker(transform));
             ModConfig.EnableGodModeUI.SettingChanged += (_, __) => OnInterfaceEnabledChanged(ModConfig.EnableGodModeUI.Value);
             ModConfig.ShowHudButton.SettingChanged += (_, __) =>
                 Plugin.Log.LogInfo($"[HUD] HUD button {(ModConfig.ShowHudButton.Value ? "shown" : "hidden")}");
             SceneManager.activeSceneChanged += (_, __) => Safe.Run("Host.SceneChanged", () =>
             {
-                window.Hide();
+                window.ResetForSceneChange();
+                // Switch toggles off through their own setters first: some game managers outlive a scene change and
+                // would otherwise keep a native flag (e.g. x1000 production) for the next colony.
+                CheatRegistry.DisableAll();
                 BuildFeatures.ResetRuntimeState();
                 Features.Settlers.SettlerFeatures.ResetRuntimeState();
                 Features.World.WorldFeatures.ResetRuntimeState();
@@ -79,6 +84,7 @@ namespace GoingMedievalGodMode.UI
                 Features.World.WorldFeatures.Tick();
                 Spawner.Tick(DrawAllowed);
             });
+            Safe.Run("Host.ClickBlocker.Update", () => clickBlocker?.Update());
         }
 
         private void HandleHotkeys()

@@ -252,7 +252,7 @@ namespace GoingMedievalGodMode.Features.World
             {
                 LocalizationController loc = null;
                 Game.TryGet(out loc);
-                return Repository<GameEventSettingsRepository, GameEvent>.Instance.GetAllItems()
+                var entries = Repository<GameEventSettingsRepository, GameEvent>.Instance.GetAllItems()
                     .Where(e => e != null && !HiddenEventClasses.Contains(e.ClassName ?? string.Empty))
                     .Select(e =>
                     {
@@ -260,13 +260,60 @@ namespace GoingMedievalGodMode.Features.World
                         var name = Safe.Run("World.EventName", () => loc != null && key != null ? loc.GetText(key) : null, null);
                         if (string.IsNullOrWhiteSpace(name) || name == key)
                         {
-                            name = ItemCatalog.Prettify(e.GetID().Replace("game_event_", string.Empty));
+                            name = EventLabel(e.GetID());
                         }
                         return new EventEntry { Id = e.GetID(), Name = name, Group = GroupOf(e) };
                     })
-                    .OrderBy(e => e.Group).ThenBy(e => e.Name)
                     .ToList();
+
+                // The game reuses one translated name for several events (three merchants are all "Merchant caravan").
+                foreach (var entry in entries.GroupBy(e => e.Name).Where(g => g.Count() > 1).SelectMany(g => g).ToList())
+                {
+                    entry.Name = EventLabel(entry.Id);
+                }
+                return entries.OrderBy(e => e.Group).ThenBy(e => e.Name).ToList();
             }, new List<EventEntry>());
+        }
+
+        /// <summary>Readable names for events whose ID alone reads badly.</summary>
+        private static readonly Dictionary<string, string> EventLabels = new Dictionary<string, string>
+        {
+            { "game_event_raid_new", "Raid" },
+            { "game_event_general_goods_trader_small", "General Trader (Small)" },
+            { "game_event_general_goods_trader_normal", "General Trader (Normal)" },
+            { "game_event_general_goods_trader_large", "General Trader (Large)" },
+            { "game_event_trader_weapons", "Weapons Trader" },
+            { "game_event_trader_rare", "Rare Goods Trader" },
+            { "game_event_trader_visitor", "Travelling Trader" },
+            { "game_event_prisoner_merchant", "Prisoner Merchant" },
+            { "game_event_trade_final", "Trade Finale" },
+            { "game_event_new_worker_wounded_02", "New Worker Wounded (2)" },
+            { "game_event_diplomacy_deliver_goods", "Diplomacy Gift" },
+            { "game_event_rats_pest", "Rat Infestation" },
+            { "game_single_polecat_event", "Polecat (Single)" },
+            { "game_cow_domestic_event", "Cow Visit (Tame)" },
+            { "game_sheep_domestic_event", "Sheep Visit (Tame)" },
+        };
+
+        private static string EventLabel(string id)
+        {
+            if (EventLabels.TryGetValue(id, out var label))
+            {
+                return label;
+            }
+            const string eventPrefix = "game_event_";
+            const string animalPrefix = "game_";
+            const string animalSuffix = "_event";
+            if (id.StartsWith(eventPrefix))
+            {
+                return ItemCatalog.Prettify(id.Substring(eventPrefix.Length));
+            }
+            if (id.StartsWith(animalPrefix) && id.EndsWith(animalSuffix) && id.Length > animalPrefix.Length + animalSuffix.Length)
+            {
+                // "game_bear_event" -> "Bear Visit"; attacks are separate "game_event_bear_raid" entries.
+                return ItemCatalog.Prettify(id.Substring(animalPrefix.Length, id.Length - animalPrefix.Length - animalSuffix.Length)) + " Visit";
+            }
+            return ItemCatalog.Prettify(id);
         }
 
         private static string GroupOf(GameEvent e)

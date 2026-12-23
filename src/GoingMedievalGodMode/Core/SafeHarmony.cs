@@ -17,9 +17,6 @@ namespace GoingMedievalGodMode.Core
 
         public static IReadOnlyDictionary<string, PatchState> Status => States;
 
-        public static bool IsApplied(Type patchClass) =>
-            States.TryGetValue(patchClass.Name, out var s) && s == PatchState.Applied;
-
         public static void PatchAll(Harmony harmony, Assembly assembly)
         {
             var patchClasses = AccessTools.GetTypesFromAssembly(assembly)

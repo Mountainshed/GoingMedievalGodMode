@@ -81,5 +81,5 @@ Turning this item on or off in the game's own Mods list does [b]not[/b] affect t
 [/list]
 
 [h2]Compatibility[/h2]
-Built and tested on Going Medieval 1.2.20 (Unity 2022.3, Windows x64) with BepInEx 5.4.23. Each feature fails independently: if a game update breaks one, it logs a warning and the rest keeps working. Logs are in [i]BepInEx\logs\GoingMedievalGodMode\[/i]. Please include the latest one with bug reports.
+Built and tested on Going Medieval 1.2.30 (Unity 2022.3, Windows x64) with BepInEx 5.4.23. Each feature fails independently: if a game update breaks one, it logs a warning and the rest keeps working. Logs are in [i]BepInEx\logs\GoingMedievalGodMode\[/i]. Please include the latest one with bug reports.
 ```

@@ -191,7 +191,9 @@ namespace GoingMedievalGodMode.Features.Spawn
             {
                 return "?";
             }
-            var text = id.Replace('_', ' ');
+            // Split camelCase first ("AnimalHandling"): title-casing alone would flatten it to "Animalhandling".
+            var text = Regex.Replace(id.Replace('_', ' '), "(?<=[a-z])(?=[A-Z])", " ");
+            text = text.Replace("Intelectual", "Intellectual"); // the game's own spelling of the ID
             return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(text);
         }
     }

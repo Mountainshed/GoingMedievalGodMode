@@ -6,7 +6,7 @@ Milestone 1 output. Everything below was verified against the installed game, no
 |---|---|
 | Install | `C:\Program Files (x86)\Steam\steamapps\common\Going Medieval` |
 | Engine | Unity **2022.3.62f2**, **Mono** scripting backend (`MonoBleedingEdge`, `Going Medieval_Data\Managed`) |
-| Game build string | `1.2.20` (from `globalgamemanagers`) |
+| Game build string | `1.2.20` (from `globalgamemanagers`); hooks re-checked against `1.2.30` |
 | Main assembly | `Assembly-CSharp.dll` (8.8 MB, 5,981 types; root namespace `NSMedieval`, base libs `NSEipix.*`) |
 | Mod loader | BepInEx **5.4.23.6 win_x64** (installed into the game folder during Milestone 1) |
 | Target framework | `net472` / netstandard2.1-compatible Mono profile; C# `latest` language version |
@@ -137,7 +137,7 @@ src/GoingMedievalGodMode/
 | Instant Terraform | native `GroundManager.InstantDig` | Removes voxels on order with no yield, and also lifts the forbidden-map-edge check. Warned in the UI. |
 | Instant Clear | native `PlantResourceManager.InstantCut` → `PlantMapResourceInstance.SetLastPhase()` (`StartPhase(-1)`) | Removes plants with **no** yield. |
 | Ignore Stability (experimental, off by default) | prefix `BuildingsManagerMain.HasStabilityToBuild` → true; prefix `BuildingsManagerMain.DestroyBuildingStabilityZero(int,int,int)` → skip (it only enqueues into the **saved** `villageSaveData.DestructionQueue`); transpiler on `BuildingPlacementManager.MouseUpSpawnInitializeBuildings` redirects only its `GetBlueprintStability(Vec3Int)` call | The stability propagation math is never altered, because `GetBlueprintStability` feeds neighbour/roof calculations. Enemy siege placement (`SpawnEnemyBuilding`) keeps the real check. Save-risk warning shown. |
-| Complete All Blueprints | replicates `CommandFinishAllBlueprints` (bottom-up `AutoConstructSequence`, bounded 0.1 s retries via `TaskController.WaitForUnscaled`) | Player-owned only. |
+| Complete All Blueprints | replicates `CommandFinishAllBlueprints` (`AutoConstructSequence` on supported ones, bounded 0.1 s retries via `TaskController.WaitForUnscaled`) | Player-owned only. |
 
 Mod-owned toggles reset on every scene change. Native ones die with their singletons. Nothing toggles itself on at load.
 
