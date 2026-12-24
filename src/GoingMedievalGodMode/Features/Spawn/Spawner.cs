@@ -7,6 +7,7 @@ using NSMedieval.State;
 using NSMedieval.View;
 using NSMedieval.Village;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Features.Spawn
 {
@@ -26,8 +27,8 @@ namespace GoingMedievalGodMode.Features.Spawn
         private static SelectableObject selected;
 
         public static bool PlacementActive => UIState.PlacementActive;
-        public static string PlacementLabel { get; private set; }
-        public static string LastMessage { get; private set; }
+        public static Phrase PlacementLabel { get; private set; }
+        public static Phrase LastMessage { get; private set; }
 
         public static int ClampAmount(Resource res, int amount)
         {
@@ -39,9 +40,9 @@ namespace GoingMedievalGodMode.Features.Spawn
         {
             LastMessage = null;
             var ok = Safe.Run("Spawn.Pile", () => SpawnInternal(res, amount, position), false);
-            if (!ok && string.IsNullOrEmpty(LastMessage))
+            if (!ok && LastMessage == null)
             {
-                LastMessage = "Spawn failed — see the God Mode session log.";
+                LastMessage = new Phrase("Spawn failed — see the God Mode session log.");
             }
             Report(ok);
             return ok;
@@ -50,11 +51,11 @@ namespace GoingMedievalGodMode.Features.Spawn
         /// <summary>Every spawn outcome is shown on screen and written to the session log (failures included).</summary>
         private static void Report(bool ok)
         {
-            if (string.IsNullOrEmpty(LastMessage))
+            if (LastMessage == null)
             {
                 return;
             }
-            Toast.Show(ok ? $"<color=#7fc76b>{LastMessage}</color>" : $"<color=#d9584d>{LastMessage}</color>");
+            Toast.Show($"<color={(ok ? "#7fc76b" : "#d9584d")}>{LastMessage.Shown}</color>");
             if (ok)
             {
                 Plugin.Log.LogInfo($"[Spawn] {LastMessage}");
@@ -65,7 +66,7 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
         }
 
-        private static void Fail(string message)
+        private static void Fail(Phrase message)
         {
             LastMessage = message;
             Report(false);
@@ -75,23 +76,23 @@ namespace GoingMedievalGodMode.Features.Spawn
         {
             if (res == null)
             {
-                LastMessage = "Pick an item first.";
+                LastMessage = new Phrase("Pick an item first.");
                 return false;
             }
             if (VillageManager.ActiveVillage?.Map == null || !Game.TryGet<ResourcePileManager>(out var piles))
             {
-                LastMessage = "No active colony map.";
+                LastMessage = new Phrase("No active colony map.");
                 return false;
             }
 
             amount = ClampAmount(res, amount);
-            var name = ItemCatalog.Prettify(res.GetID());
+            var name = ItemCatalog.PhraseFor(res);
 
             if (!string.IsNullOrEmpty(res.BuildingBlueprintID))
             {
                 if (Game.TryGet<GlobalSaveController>(out var save) && save.IsBuildingLocked(res.BuildingBlueprintID))
                 {
-                    LastMessage = $"{name} is locked in this game (research or DLC required).";
+                    LastMessage = new Phrase("{0} is locked in this game (research or DLC required).", name);
                     return false;
                 }
                 // Structure piles are single objects; quantity does not apply (matches native behaviour).
@@ -103,25 +104,25 @@ namespace GoingMedievalGodMode.Features.Spawn
                 piles.SpawnPile(new ResourceInstance(res, amount), position);
             }
 
-            LastMessage = $"Spawned {amount} × {name} ({res.GetID()}) at {position.x:0},{position.y:0},{position.z:0}";
+            LastMessage = new Phrase("Spawned {0} × {1} ({2}) at {3:0},{4:0},{5:0}", amount, name, res.GetID(), position.x, position.y, position.z);
             return true;
         }
 
         // ----- Placement mode -----
 
-        public static void BeginPlacement(Resource res, int amount, string label)
+        public static void BeginPlacement(Resource res, int amount, Phrase label)
         {
             if (res == null)
             {
-                Fail("Pick an item first.");
+                Fail(new Phrase("Pick an item first."));
                 return;
             }
             var count = ClampAmount(res, amount);
-            BeginPlacement($"{count} × {label}", point => Spawn(res, count, point), res.GetID());
+            BeginPlacement(new Phrase("{0} × {1}", count, label), point => Spawn(res, count, point), res.GetID());
         }
 
         /// <summary>Generic cursor placement: each left click on open ground runs <paramref name="action"/>.</summary>
-        public static void BeginPlacement(string label, System.Func<Vector3, bool> action, string logId = null)
+        public static void BeginPlacement(Phrase label, System.Func<Vector3, bool> action, string logId = null)
         {
             if (action == null)
             {
@@ -130,8 +131,8 @@ namespace GoingMedievalGodMode.Features.Spawn
             placementAction = action;
             PlacementLabel = label;
             UIState.PlacementActive = true;
-            LastMessage = "Click the map to spawn. Right-click or Esc to stop.";
-            Toast.Show($"Placing {PlacementLabel} — click the map  ·  right-click / Esc to stop");
+            LastMessage = new Phrase("Click the map to spawn. Right-click or Esc to stop.");
+            Toast.Show(T("Placing {0} — click the map  ·  right-click / Esc to stop", label.Shown));
             Plugin.Log.LogInfo($"[Spawn] Placement mode: {label}" + (logId != null ? $" ({logId})" : ""));
         }
 
@@ -140,20 +141,20 @@ namespace GoingMedievalGodMode.Features.Spawn
         {
             if (!TryRaycast(new Vector3(Screen.width / 2f, Screen.height / 2f, 0f), out var point))
             {
-                Fail("Camera centre is not over the ground — point the camera at the map.");
+                Fail(new Phrase("Camera centre is not over the ground — point the camera at the map."));
                 return false;
             }
             return action(point);
         }
 
         /// <summary>Lets other features report through the spawner's toast + log channel.</summary>
-        public static void ReportExternal(bool ok, string message)
+        public static void ReportExternal(bool ok, Phrase message)
         {
             LastMessage = message;
             Report(ok);
         }
 
-        public static void CancelPlacement(string reason = null)
+        public static void CancelPlacement(Phrase reason = null)
         {
             if (!UIState.PlacementActive)
             {
@@ -161,7 +162,7 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
             UIState.PlacementActive = false;
             placementAction = null;
-            LastMessage = reason ?? "Placement stopped.";
+            LastMessage = reason ?? new Phrase("Placement stopped.");
         }
 
         /// <summary>Per-frame placement handling (host Update, before the game sees the click thanks to the input patch).</summary>
@@ -188,7 +189,7 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
             if (IsOverGameUI())
             {
-                Fail("Click landed on a game panel — click open ground on the map.");
+                Fail(new Phrase("Click landed on a game panel — click open ground on the map."));
                 return;
             }
             if (TryRaycast(Input.mousePosition, out var point))
@@ -198,7 +199,7 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
             else
             {
-                Fail("No ground under the cursor.");
+                Fail(new Phrase("No ground under the cursor."));
             }
         }
 
@@ -211,7 +212,7 @@ namespace GoingMedievalGodMode.Features.Spawn
         {
             if (selected == null)
             {
-                Fail("Select a settler, building or object on the map first.");
+                Fail(new Phrase("Select a settler, building or object on the map first."));
                 return false;
             }
             return Spawn(res, amount, selected.transform.position);

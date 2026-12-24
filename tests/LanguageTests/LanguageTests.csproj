@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for the translations. A plain console program with no downloaded packages; the game is not needed:
+      dotnet run -c Release (in this folder)
+    The exit code is the number of failed tests.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\GoingMedievalGodMode\Core\Lang.cs" Link="Source\Lang.cs" />
+    <Compile Include="..\..\src\GoingMedievalGodMode\Core\EventNames.cs" Link="Source\EventNames.cs" />
+    <Compile Include="..\..\src\GoingMedievalGodMode\Core\Languages\SimplifiedChinese.cs" Link="Source\SimplifiedChinese.cs" />
+  </ItemGroup>
+
+</Project>

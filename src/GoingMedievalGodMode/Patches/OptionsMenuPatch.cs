@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
 using GoingMedievalGodMode.Config;
 using GoingMedievalGodMode.Core;
@@ -7,6 +8,7 @@ using NSMedieval.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Patches
 {
@@ -46,6 +48,7 @@ namespace GoingMedievalGodMode.Patches
             public ConfigEntry<bool> DependsOn { get; }
 
             public Toggle Toggle { get; set; }
+            public TMP_Text Text { get; set; }
         }
 
         private static List<RowSpec> rows;
@@ -57,13 +60,14 @@ namespace GoingMedievalGodMode.Patches
         {
             var specs = new List<RowSpec>
             {
-                new RowSpec("GodModeInterfaceRow", "God Mode Interface", ModConfig.EnableGodModeUI),
-                new RowSpec("GodModeHudButtonRow", "God Mode HUD Button", ModConfig.ShowHudButton, ModConfig.EnableGodModeUI),
+                new RowSpec("GodModeInterfaceRow", N("God Mode Interface"), ModConfig.EnableGodModeUI),
+                new RowSpec("GodModeHudButtonRow", N("God Mode HUD Button"), ModConfig.ShowHudButton, ModConfig.EnableGodModeUI),
             };
 
             // Config -> UI sync, whatever changed the value (Settings tab, hotkey, config file).
             ModConfig.EnableGodModeUI.SettingChanged += (_, __) => SyncAll();
             ModConfig.ShowHudButton.SettingChanged += (_, __) => SyncAll();
+            Lang.Changed += ShowTexts;
             return specs;
         }
 
@@ -83,6 +87,17 @@ namespace GoingMedievalGodMode.Patches
                 insertAfter = RowOf(spec.Toggle);
             }
             SyncAll();
+        }
+
+        private static void ShowTexts()
+        {
+            Safe.Run("OptionsMenu.Texts", () =>
+            {
+                foreach (var spec in Rows.Where(r => r.Text != null))
+                {
+                    spec.Text.text = T(spec.Label);
+                }
+            });
         }
 
         private static void SyncAll()
@@ -141,7 +156,8 @@ namespace GoingMedievalGodMode.Patches
             var labels = clone.GetComponentsInChildren<TMP_Text>(true);
             if (labels.Length > 0)
             {
-                labels[0].text = spec.Label;
+                spec.Text = labels[0];
+                spec.Text.text = T(spec.Label);
             }
             else
             {

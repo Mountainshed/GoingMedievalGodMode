@@ -5,6 +5,7 @@ using GoingMedievalGodMode.Features.Build;
 using GoingMedievalGodMode.Features.Spawn;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.UI
 {
@@ -61,6 +62,7 @@ namespace GoingMedievalGodMode.UI
 
         private void Update()
         {
+            Safe.Run("Host.Language", FollowLanguage);
             Safe.Run("Host.Update", () =>
             {
                 hudContext = Game.IsHudContext(out var reason);
@@ -87,6 +89,19 @@ namespace GoingMedievalGodMode.UI
             Safe.Run("Host.ClickBlocker.Update", () => clickBlocker?.Update());
         }
 
+        /// <summary>The player can change the game's language at any time. Done here, between two drawings of the window.</summary>
+        private void FollowLanguage()
+        {
+            var language = Game.Language;
+            if (language != null && Use(language))
+            {
+                Hotkeys.InvalidateCache();
+                ItemCatalog.Invalidate();
+                window.CreateTabs();
+                Plugin.Log.LogInfo($"[Language] The game is set to {language}.");
+            }
+        }
+
         private void HandleHotkeys()
         {
             if (window.IsRebindingKey || Hotkeys.IsTypingInGameTextField())
@@ -100,8 +115,8 @@ namespace GoingMedievalGodMode.UI
                 var enable = !ModConfig.EnableGodModeUI.Value;
                 ModConfig.EnableGodModeUI.Value = enable;
                 Toast.Show(enable
-                    ? $"God Mode Interface <color=#7fc76b>ON</color>  ({Hotkeys.Pretty(ModConfig.TogglePanelKey.Value)} opens the window)"
-                    : $"God Mode Interface <color=#d9584d>OFF</color>  ({Hotkeys.Pretty(ModConfig.ToggleInterfaceKey.Value)} to turn back on)");
+                    ? T("God Mode Interface <color=#7fc76b>ON</color>  ({0} opens the window)", GameNames.Key(ModConfig.TogglePanelKey.Value))
+                    : T("God Mode Interface <color=#d9584d>OFF</color>  ({0} to turn back on)", GameNames.Key(ModConfig.ToggleInterfaceKey.Value)));
                 return;
             }
 
@@ -192,7 +207,7 @@ namespace GoingMedievalGodMode.UI
             {
                 cursorStyle = new GUIStyle(Styles.Badge) { fontSize = 12, alignment = TextAnchor.MiddleLeft, richText = true };
             }
-            var text = $"+ Spawn {Spawner.PlacementLabel}   <color=#d9d2c3>click · right-click / Esc to stop</color>";
+            var text = T("+ Spawn {0}   <color=#d9d2c3>click · right-click / Esc to stop</color>", Spawner.PlacementLabel.Shown);
             var size = cursorStyle.CalcSize(new GUIContent(text));
             GUI.Label(new Rect(mouse.x + 18f, mouse.y + 14f, size.x, size.y), text, cursorStyle);
         }
@@ -205,7 +220,7 @@ namespace GoingMedievalGodMode.UI
             UIState.HudRect = rect;
 
             var activeCount = CheatRegistry.Active.Count();
-            var label = activeCount > 0 ? $"God Mode ({activeCount})" : "God Mode";
+            var label = activeCount > 0 ? T("God Mode ({0})", activeCount) : T("God Mode");
             var style = activeCount > 0 || window.Visible ? Styles.HudButtonActive : Styles.HudButton;
             if (GUI.Button(rect, label, style))
             {

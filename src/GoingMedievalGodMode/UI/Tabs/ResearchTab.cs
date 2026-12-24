@@ -3,6 +3,7 @@ using System.Linq;
 using GoingMedievalGodMode.Features.Research;
 using NSMedieval.Research;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.UI.Tabs
 {
@@ -14,30 +15,29 @@ namespace GoingMedievalGodMode.UI.Tabs
         private Vector2 scroll;
         private string result;
 
-        public string Title => "Research";
+        public string Title => T("Research");
 
         public void Draw()
         {
             entries = entries != null && entries.Count > 0 && entries.All(e => e.Node != null) ? entries : ResearchFeatures.Entries();
 
-            GUILayout.Label("Whole tree", Styles.SectionTitle);
+            GUILayout.Label(T("Whole tree"), Styles.SectionTitle);
             GUILayout.BeginVertical(Styles.Box);
             GUILayout.BeginHorizontal();
             var all = ResearchFeatures.DebugAllUnlocked;
             GUI.enabled = !all;
-            if (GUILayout.Button("Unlock All Research", Styles.TabOn, GUILayout.Height(30)))
+            if (GUILayout.Button(T("Unlock All Research"), Styles.TabOn, GUILayout.Height(30)))
             {
-                result = ResearchFeatures.UnlockAll() ? "Every research node is now active." : "Research is not available right now.";
+                result = ResearchFeatures.UnlockAll() ? T("Every research node is now active.") : T("Research is not available right now.");
             }
             GUI.enabled = all;
-            if (GUILayout.Button("Revert Unlock-All", Styles.DangerButton, GUILayout.Height(30), GUILayout.Width(180)))
+            if (GUILayout.Button(T("Revert Unlock-All"), Styles.DangerButton, GUILayout.Height(30), GUILayout.Width(180)))
             {
-                result = ResearchFeatures.RevertUnlockAll() ? "Reverted nodes that were unlocked by Unlock All." : "Nothing to revert.";
+                result = ResearchFeatures.RevertUnlockAll() ? T("Reverted nodes that were unlocked by Unlock All.") : T("Nothing to revert.");
             }
             GUI.enabled = true;
             GUILayout.EndHorizontal();
-            GUILayout.Label("Unlock All uses the game's own dev unlock and can be reverted this session. Single unlocks below " +
-                            "are permanent, exactly like finishing the research normally.", Styles.MutedLabel);
+            GUILayout.Label(T("Unlock All uses the game's own dev unlock and can be reverted this session. Single unlocks below are permanent, exactly like finishing the research normally."), Styles.MutedLabel);
             if (!string.IsNullOrEmpty(result))
             {
                 GUILayout.Label(result, Styles.MutedLabel);
@@ -45,11 +45,11 @@ namespace GoingMedievalGodMode.UI.Tabs
             GUILayout.EndVertical();
 
             var activated = entries.Count(e => e.Node.IsActivated);
-            GUILayout.Label($"Individual research ({activated} / {entries.Count} active)", Styles.SectionTitle);
+            GUILayout.Label(T("Individual research ({0} / {1} active)", activated, entries.Count), Styles.SectionTitle);
             GUILayout.BeginHorizontal();
             search = GUILayout.TextField(search ?? string.Empty, 48, Styles.TextField, GUILayout.ExpandWidth(true));
-            hideActivated = GUILayout.Toggle(hideActivated, " Hide active", Styles.Toggle, GUILayout.Width(110));
-            if (GUILayout.Button("Refresh", Styles.Button, GUILayout.Width(70)))
+            hideActivated = GUILayout.Toggle(hideActivated, " " + T("Hide active"), Styles.Toggle, GUILayout.Width(110));
+            if (GUILayout.Button(T("Refresh"), Styles.Button, GUILayout.Width(70)))
             {
                 entries = ResearchFeatures.Entries();
             }
@@ -61,11 +61,11 @@ namespace GoingMedievalGodMode.UI.Tabs
             scroll = GUILayout.BeginScrollView(scroll, Styles.Box, GUILayout.Height(Mathf.Max(180f, GodModeWindow.ContentHeight - 230f)));
             if (entries.Count == 0)
             {
-                GUILayout.Label("Research data is not available yet — open the research screen once, then press Refresh.", Styles.MutedLabel);
+                GUILayout.Label(T("Research data is not available yet — open the research screen once, then press Refresh."), Styles.MutedLabel);
             }
             else if (shown.Count == 0)
             {
-                GUILayout.Label(term.Length > 0 ? "Nothing matches." : "Everything is already researched.", Styles.MutedLabel);
+                GUILayout.Label(term.Length > 0 ? T("Nothing matches.") : T("Everything is already researched."), Styles.MutedLabel);
             }
             foreach (var entry in shown)
             {
@@ -73,17 +73,20 @@ namespace GoingMedievalGodMode.UI.Tabs
                 var state = entry.Node.ResearchState;
                 var color = state == ResearchState.Activated ? "#7fc76b" : state == ResearchState.Unlocked ? "#d9b35c" : "#a8a094";
                 GUILayout.Label($"<color={color}>•</color> {entry.Name}", Rich(), GUILayout.ExpandWidth(true));
-                GUILayout.Label(state == ResearchState.Unlocked ? "Available" : state.ToString(), Styles.MutedLabel, GUILayout.Width(80));
+                GUILayout.Label(StateText(state), Styles.MutedLabel, GUILayout.Width(80));
                 GUI.enabled = state != ResearchState.Activated;
-                if (GUILayout.Button("Unlock", Styles.Button, GUILayout.Width(70)))
+                if (GUILayout.Button(T("Unlock"), Styles.Button, GUILayout.Width(70)))
                 {
-                    result = ResearchFeatures.Unlock(entry.Node) ? $"Unlocked {entry.Name}." : $"Could not unlock {entry.Name} (see log).";
+                    result = ResearchFeatures.Unlock(entry.Node) ? T("Unlocked {0}.", entry.Name) : T("Could not unlock {0} (see log).", entry.Name);
                 }
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
             GUILayout.EndScrollView();
         }
+
+        private static string StateText(ResearchState state) => state == ResearchState.Unlocked ? T("Available")
+            : state == ResearchState.Activated ? T("Activated") : T("Locked");
 
         private static GUIStyle rich;
 

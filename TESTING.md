@@ -42,3 +42,10 @@ Back up or save your colony first. After each session, check the newest
 - [ ] Spawned items, settlers and animals, plus unlocked research, are still there.
 - [ ] Optional uninstall test: move `BepInEx\plugins\GoingMedievalGodMode` out of the game folder, load the same save, and
       confirm it loads normally. Then move it back.
+
+## 7. Languages
+Run `dotnet run -c Release --project tests\LanguageTests` first; it checks the texts without the game.
+- [ ] Set the game to Chinese (main menu > Language): the Options > Game rows change at once. Load a colony: button, window, every
+      tab, messages and status badges are Chinese, with no empty squares or cut-off text, also with the window at its smallest.
+- [ ] Set it back to English, then to another language: the mod is English in both.
+- [ ] Start the game in Chinese: Chinese from the start. The session log is English throughout.

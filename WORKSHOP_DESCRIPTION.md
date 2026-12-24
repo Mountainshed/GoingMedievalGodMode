@@ -1,5 +1,12 @@
 # Steam Workshop description
 
+The Simplified Chinese page is in [WORKSHOP_DESCRIPTION.zh-CN.md](WORKSHOP_DESCRIPTION.zh-CN.md).
+
+Draft line for the English page, to go below the "Ultra-Cheap Colony" line near the top once approved (not in the text below yet, which is
+what is live):
+
+> [b]简体中文 is built in.[/b] The mod is shown in Chinese when the game is set to Chinese. Please don't re-upload this mod or a translation of it.
+
 Paste everything inside the code block below into the Workshop item's description. Steam uses BBCode, not Markdown.
 The Workshop ID (3844536062) is already filled in below.
 

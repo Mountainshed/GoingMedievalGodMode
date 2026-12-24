@@ -80,13 +80,26 @@ upload from the in-game Mods menu), `-GameDir`, `-GameVersion`.
 src/GoingMedievalGodMode/
   Plugin.cs            entry point, Harmony bootstrap, host object
   Config/              BepInEx ConfigEntry bindings (all persisted mod state)
-  Core/                guarded singleton access, safe Harmony, hotkeys, cheat registry, session log
+  Core/                guarded singleton access, safe Harmony, hotkeys, cheat registry, session log, translation
+  Core/Languages/      the translations (Simplified Chinese)
   Features/            Build, Spawn, Settlers, Research, World
   Patches/             Harmony patches (Options menu, input capture, build, settlers)
   UI/                  IMGUI window, HUD button, tabs, styles, toasts
-packaging/             ModInfo template, end-user installer (.ps1/.cmd), HOW-TO-INSTALL.txt
+packaging/             ModInfo template, end-user installer (.ps1/.cmd), install guides (English, Chinese)
 scripts/               build-and-deploy.ps1, New-PreviewImage.ps1
 assets/                Preview.png
+tests/                 LanguageTests: checks the translations, no game needed
+```
+
+## Languages
+
+The mod follows the game's language: Simplified Chinese when the game is set to Chinese, English for every other language.
+The English text in the code is the key; the Chinese is in `src/GoingMedievalGodMode/Core/Languages/SimplifiedChinese.cs`.
+Wrap new visible text in `T("...")` (or `N("...")` where it is stored and drawn later, `new Phrase("...")` where it is also
+logged), add the translation, and run the tests:
+
+```powershell
+dotnet run -c Release --project tests\LanguageTests
 ```
 
 ## Ultra-Cheap Colony (data-only companion mod)

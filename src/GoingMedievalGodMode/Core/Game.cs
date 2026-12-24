@@ -1,4 +1,5 @@
 using NSEipix.Base;
+using NSMedieval;
 using NSMedieval.UI;
 using NSMedieval.UI.PhotoMode;
 using UnityEngine;
@@ -32,6 +33,9 @@ namespace GoingMedievalGodMode.Core
                 return false;
             }
         }
+
+        /// <summary>The game's own name for its current language ("English", "Chinese", ...); null while it isn't known yet.</summary>
+        public static string Language => TryGet<GlobalSaveController>(out var saves) ? saves.GlobalSettings?.LanguageName : null;
 
         public static bool InGameplayScene => SceneManager.GetActiveScene().name == GameplaySceneName;
 

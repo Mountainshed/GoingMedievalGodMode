@@ -13,6 +13,7 @@ using NSMedieval.State;
 using NSMedieval.UI.Utils;
 using NSMedieval.Weather;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Features.World
 {
@@ -21,12 +22,16 @@ namespace GoingMedievalGodMode.Features.World
         public string Id;
         public string Name;
         public string Group;
+
+        /// <summary>The name for the screen, with an English one for the log.</summary>
+        public Phrase Phrase => Phrase.Name(Lang.IsTranslated ? WorldFeatures.EventLabel(Id) : Name, Name);
     }
 
     /// <summary>World, time &amp; events. Time only ever moves forward (rewinding would break effector/crop timestamps).</summary>
     internal static class WorldFeatures
     {
         public static readonly float[] SpeedOptions = { 1f, 2f, 3f, 5f, 10f };
+        public static readonly string RaidsGroup = N("Raids");
         private const int GrowPerFrame = 150;
         private const string SpeedsField = "speeds";
 
@@ -52,7 +57,7 @@ namespace GoingMedievalGodMode.Features.World
 
         public static void Register()
         {
-            SpeedCheat = CheatRegistry.Register(new DelegateCheat("world.speed", "Speed Boost",
+            SpeedCheat = CheatRegistry.Register(new DelegateCheat("world.speed", N("Speed Boost"),
                 () => SpeedMultiplier > 1f, v => SpeedMultiplier = v ? Mathf.Max(SpeedMultiplier, 2f) : 1f));
         }
 
@@ -141,7 +146,7 @@ namespace GoingMedievalGodMode.Features.World
             }
             if (GrowQueue.Count == 0)
             {
-                Spawner.ReportExternal(true, $"Grew {grown} plant(s) to harvest / maturity.");
+                Spawner.ReportExternal(true, new Phrase("Grew {0} plant(s) to harvest / maturity.", grown));
             }
         }
 
@@ -260,7 +265,7 @@ namespace GoingMedievalGodMode.Features.World
                         var name = Safe.Run("World.EventName", () => loc != null && key != null ? loc.GetText(key) : null, null);
                         if (string.IsNullOrWhiteSpace(name) || name == key)
                         {
-                            name = EventLabel(e.GetID());
+                            name = T(EventLabel(e.GetID()));
                         }
                         return new EventEntry { Id = e.GetID(), Name = name, Group = GroupOf(e) };
                     })
@@ -269,35 +274,16 @@ namespace GoingMedievalGodMode.Features.World
                 // The game reuses one translated name for several events (three merchants are all "Merchant caravan").
                 foreach (var entry in entries.GroupBy(e => e.Name).Where(g => g.Count() > 1).SelectMany(g => g).ToList())
                 {
-                    entry.Name = EventLabel(entry.Id);
+                    entry.Name = T(EventLabel(entry.Id));
                 }
                 return entries.OrderBy(e => e.Group).ThenBy(e => e.Name).ToList();
             }, new List<EventEntry>());
         }
 
-        /// <summary>Readable names for events whose ID alone reads badly.</summary>
-        private static readonly Dictionary<string, string> EventLabels = new Dictionary<string, string>
+        /// <summary>The event's name in English.</summary>
+        internal static string EventLabel(string id)
         {
-            { "game_event_raid_new", "Raid" },
-            { "game_event_general_goods_trader_small", "General Trader (Small)" },
-            { "game_event_general_goods_trader_normal", "General Trader (Normal)" },
-            { "game_event_general_goods_trader_large", "General Trader (Large)" },
-            { "game_event_trader_weapons", "Weapons Trader" },
-            { "game_event_trader_rare", "Rare Goods Trader" },
-            { "game_event_trader_visitor", "Travelling Trader" },
-            { "game_event_prisoner_merchant", "Prisoner Merchant" },
-            { "game_event_trade_final", "Trade Finale" },
-            { "game_event_new_worker_wounded_02", "New Worker Wounded (2)" },
-            { "game_event_diplomacy_deliver_goods", "Diplomacy Gift" },
-            { "game_event_rats_pest", "Rat Infestation" },
-            { "game_single_polecat_event", "Polecat (Single)" },
-            { "game_cow_domestic_event", "Cow Visit (Tame)" },
-            { "game_sheep_domestic_event", "Sheep Visit (Tame)" },
-        };
-
-        private static string EventLabel(string id)
-        {
-            if (EventLabels.TryGetValue(id, out var label))
+            if (EventNames.Labels.TryGetValue(id, out var label))
             {
                 return label;
             }
@@ -322,18 +308,18 @@ namespace GoingMedievalGodMode.Features.World
             var id = e.GetID() ?? string.Empty;
             if (cls.Contains("Raid") || cls == "ShakedownEvent" || id.EndsWith("_raid"))
             {
-                return "Raids";
+                return RaidsGroup;
             }
             if (cls.Contains("Trader"))
             {
-                return "Merchants";
+                return N("Merchants");
             }
             if (cls.Contains("Visitor") || cls.Contains("Worker") || cls.Contains("Beggar") || cls.Contains("Envoy") ||
                 cls.Contains("Mercenar") || cls.Contains("Refuge") || cls.Contains("Runaway") || cls.Contains("Faction"))
             {
-                return "Visitors";
+                return N("Visitors");
             }
-            return "Nature & Other";
+            return N("Nature & Other");
         }
 
         public static bool TriggerEvent(EventEntry entry)

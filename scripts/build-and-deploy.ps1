@@ -8,7 +8,7 @@
        (skipped automatically while the game is running, because the DLL is locked).
     3. Stages a Workshop-ready folder at dist\Workshop\GoingMedievalGodMode\:
          ModInfo.json, Preview.png, Data\ (empty), BepInEx\plugins\GoingMedievalGodMode\GoingMedievalGodMode.dll,
-         Install-GodMode-Plugin.ps1 / .cmd and HOW-TO-INSTALL.txt
+         Install-GodMode-Plugin.ps1 / .cmd, HOW-TO-INSTALL.txt and HOW-TO-INSTALL-CHINESE.txt
     4. Validates the package (ModInfo.json keys, Preview.png size, DLL present) and writes a zip next to it.
     5. Optionally copies the staged package to Documents\Foxy Voxel\Going Medieval\Mods\GoingMedievalGodMode so it can
        be uploaded from the game's own Mods menu.
@@ -130,6 +130,7 @@ Copy-Item (Join-Path $repo 'assets\Preview.png') (Join-Path $stage 'Preview.png'
 Copy-Item (Join-Path $repo 'packaging\Install-GodMode-Plugin.ps1') $stage -Force
 Copy-Item (Join-Path $repo 'packaging\Install-GodMode-Plugin.cmd') $stage -Force
 Copy-Item (Join-Path $repo 'packaging\HOW-TO-INSTALL.txt') $stage -Force
+Copy-Item (Join-Path $repo 'packaging\HOW-TO-INSTALL-CHINESE.txt') $stage -Force
 
 $modInfo = (Get-Content (Join-Path $repo 'packaging\ModInfo.template.json') -Raw).
     Replace('{{AUTHOR}}', $Author).

@@ -9,6 +9,7 @@ using NSMedieval.Manager;
 using NSMedieval.Terrain;
 using NSMedieval.Types;
 using NSMedieval.Village;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Features.Build
 {
@@ -37,32 +38,32 @@ namespace GoingMedievalGodMode.Features.Build
 
         public static void Register()
         {
-            InstantBuildCheat = CheatRegistry.Register(new DelegateCheat("build.instant", "Instant Build",
+            InstantBuildCheat = CheatRegistry.Register(new DelegateCheat("build.instant", N("Instant Build"),
                 () => Game.TryGet<BuildingPlacementManager>(out var m) && m.Autoconstruct,
                 v => { if (Game.TryGet<BuildingPlacementManager>(out var m)) m.Autoconstruct = v; }));
 
-            FreeBuildCheat = CheatRegistry.Register(new DelegateCheat("build.free", "Free Build",
+            FreeBuildCheat = CheatRegistry.Register(new DelegateCheat("build.free", N("Free Build"),
                 () => Game.TryGet<BuildingPlacementManager>(out var m) && m.ConstructWithoutResource,
                 v => { if (Game.TryGet<BuildingPlacementManager>(out var m)) m.ConstructWithoutResource = v; }));
 
-            InstantDeconstructCheat = CheatRegistry.Register(new DelegateCheat("build.deconstruct", "Instant Deconstruct",
+            InstantDeconstructCheat = CheatRegistry.Register(new DelegateCheat("build.deconstruct", N("Instant Deconstruct"),
                 () => InstantDeconstruct, v => InstantDeconstruct = v));
 
-            InstantMiningCheat = CheatRegistry.Register(new DelegateCheat("build.mining", "Instant Mining",
+            InstantMiningCheat = CheatRegistry.Register(new DelegateCheat("build.mining", N("Instant Mining"),
                 () => InstantMining, v => InstantMining = v));
 
-            InstantTerraformCheat = CheatRegistry.Register(new DelegateCheat("build.terraform", "Instant Terraform",
+            InstantTerraformCheat = CheatRegistry.Register(new DelegateCheat("build.terraform", N("Instant Terraform"),
                 () => Game.TryGet<GroundManager>(out var g) && g.InstantDig,
                 v => { if (Game.TryGet<GroundManager>(out var g)) g.InstantDig = v; }));
 
-            InstantHarvestCheat = CheatRegistry.Register(new DelegateCheat("build.harvest", "Instant Harvest",
+            InstantHarvestCheat = CheatRegistry.Register(new DelegateCheat("build.harvest", N("Instant Harvest"),
                 () => InstantHarvest, v => InstantHarvest = v));
 
-            InstantClearCheat = CheatRegistry.Register(new DelegateCheat("build.clear", "Instant Clear",
+            InstantClearCheat = CheatRegistry.Register(new DelegateCheat("build.clear", N("Instant Clear"),
                 () => Game.TryGet<PlantResourceManager>(out var p) && p.InstantCut,
                 v => { if (Game.TryGet<PlantResourceManager>(out var p)) p.InstantCut = v; }));
 
-            IgnoreStabilityCheat = CheatRegistry.Register(new DelegateCheat("build.stability", "No Stability",
+            IgnoreStabilityCheat = CheatRegistry.Register(new DelegateCheat("build.stability", N("No Stability"),
                 () => IgnoreStability, v => IgnoreStability = v));
         }
 

@@ -183,5 +183,13 @@ Mod-owned toggles reset on every scene change. Native ones die with their single
 * **Clear hostiles** mirrors `CommandKillEnemies`.
 * **Game speed** scales the private `GameSpeedManager.speeds` slots 1–4 (normal, fast, faster, asleep) from a cached copy. The manager re-applies its own table every tick, so this is stable, and 1x restores the originals.
 
-## 9. Open items
+## 9. Languages
+
+* `GodModeHost.Update` compares `GlobalSaveController.GlobalSettings.LanguageName` with the last value, so a change in Options is
+  followed without a Harmony patch. `Lang.Changed` then clears cached names and relabels the Options rows; the window gets fresh tabs.
+* `Lang.T` looks up the English text and falls back to it. `Phrase` keeps English for the log next to the shown text.
+* `GameNames` takes skills, qualities, seasons, weather, materials and key names from the game's own texts, only in a translated
+  language. English output is the same as before. `EventNames` lists events the game has no name for.
+
+## 10. Open items
 * Exact runtime label component on the cloned Options row (TMP text vs I2 `Localize`), checked in game.

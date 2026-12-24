@@ -11,6 +11,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Core
 {
@@ -35,8 +36,8 @@ namespace GoingMedievalGodMode.Core
         private const string HiddenGroup = "Hidden";
         private const float CacheSeconds = 2f;
 
-        private static readonly Dictionary<KeyCode, (float time, List<string> conflicts)> ConflictCache =
-            new Dictionary<KeyCode, (float, List<string>)>();
+        private static readonly Dictionary<KeyCode, (float time, List<Phrase> conflicts)> ConflictCache =
+            new Dictionary<KeyCode, (float, List<Phrase>)>();
 
         private static List<Binding> all;
 
@@ -44,8 +45,8 @@ namespace GoingMedievalGodMode.Core
 
         public static void Init()
         {
-            var panel = new Binding("Open / close window", ModConfig.TogglePanelKey);
-            var toggleInterface = new Binding("God Mode Interface on / off", ModConfig.ToggleInterfaceKey);
+            var panel = new Binding(N("Open / close window"), ModConfig.TogglePanelKey);
+            var toggleInterface = new Binding(N("God Mode Interface on / off"), ModConfig.ToggleInterfaceKey);
             all = new List<Binding> { panel, toggleInterface };
 
             // A hand-edited config could put both actions on one key; keep the interface toggle usable.
@@ -63,20 +64,20 @@ namespace GoingMedievalGodMode.Core
         {
             if (key == KeyCode.None)
             {
-                return "No key detected.";
+                return T("No key detected.");
             }
             if (key == KeyCode.Escape)
             {
-                return "Escape is reserved (it closes windows and cancels actions).";
+                return T("Escape is reserved (it closes windows and cancels actions).");
             }
             if (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6)
             {
-                return "Mouse buttons cannot be used as hotkeys.";
+                return T("Mouse buttons cannot be used as hotkeys.");
             }
             var clash = all.FirstOrDefault(b => b != target && b.Key == key);
             if (clash != null)
             {
-                return $"{Pretty(key)} is already used by God Mode \"{clash.Name}\".";
+                return T("{0} is already used by God Mode \"{1}\".", GameNames.Key(key), T(clash.Name));
             }
             return null;
         }
@@ -85,27 +86,27 @@ namespace GoingMedievalGodMode.Core
         /// Game actions currently bound to <paramref name="key"/>. Bindings in the game's "Hidden" group only count
         /// when the game actually listens to them (e.g. F8 = Quicksave is bound but unused; F10 = Report is live).
         /// </summary>
-        public static List<string> GameConflicts(KeyCode key)
+        public static List<Phrase> GameConflicts(KeyCode key)
         {
             if (key == KeyCode.None)
             {
-                return new List<string>();
+                return new List<Phrase>();
             }
             if (ConflictCache.TryGetValue(key, out var cached) && Time.unscaledTime - cached.time < CacheSeconds)
             {
                 return cached.conflicts;
             }
 
-            var result = Safe.Run("Hotkeys.GameConflicts", () => ComputeGameConflicts(key), new List<string>());
+            var result = Safe.Run("Hotkeys.GameConflicts", () => ComputeGameConflicts(key), new List<Phrase>());
             ConflictCache[key] = (Time.unscaledTime, result);
             return result;
         }
 
         public static void InvalidateCache() => ConflictCache.Clear();
 
-        private static List<string> ComputeGameConflicts(KeyCode key)
+        private static List<Phrase> ComputeGameConflicts(KeyCode key)
         {
-            var result = new List<string>();
+            var result = new List<Phrase>();
             if (!Game.TryGet<GlobalSaveController>(out var save) || save.GlobalSettings?.Keybindings == null)
             {
                 return result;
@@ -123,9 +124,19 @@ namespace GoingMedievalGodMode.Core
                 {
                     continue; // bound in data, but nothing in the game reacts to it
                 }
-                var group = string.IsNullOrEmpty(kb.Group) || hidden ? "" : $" ({kb.Group})";
-                var note = hidden && listened == null ? " (hidden binding, unverified outside gameplay)" : "";
-                result.Add($"{Pretty(kb.KeyInputEvent.ToString())}{group}{note}");
+                var english = Pretty(kb.KeyInputEvent.ToString());
+                var shown = GameNames.KeyAction(kb.KeyInputEvent, english);
+                if (hidden && listened == null)
+                {
+                    english += " (hidden binding, unverified outside gameplay)";
+                    shown += " " + T("(hidden binding, unverified outside gameplay)");
+                }
+                else if (!hidden && !string.IsNullOrEmpty(kb.Group))
+                {
+                    english += $" ({kb.Group})";
+                    shown += $" ({GameNames.KeyGroup(kb.Group)})";
+                }
+                result.Add(Phrase.Name(english, shown));
             }
             return result;
         }

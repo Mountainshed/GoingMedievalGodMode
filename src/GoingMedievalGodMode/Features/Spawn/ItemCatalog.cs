@@ -171,6 +171,13 @@ namespace GoingMedievalGodMode.Features.Spawn
             return ItemCategory.Misc;
         }
 
+        /// <summary>The item's name for the screen, with an English one for the log.</summary>
+        public static Phrase PhraseFor(Resource r)
+        {
+            var english = Prettify(r.GetID());
+            return Phrase.Name(english, Lang.IsTranslated ? NameOf(r) : english);
+        }
+
         private static string NameOf(Resource r)
         {
             var name = Safe.Run("Spawn.Name", () => ResourceUtils.GetLocalizedResourceName(r, false, false), null);

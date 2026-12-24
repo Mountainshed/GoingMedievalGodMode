@@ -1,0 +1,35 @@
+﻿Going Medieval 上帝模式 (God Mode) - 安装说明
+======================================
+
+本模组是 BepInEx 5 代码插件。游戏自带的模组加载器无法加载代码，
+因此创意工坊只负责下载文件，还需要多做一步才能安装插件。
+
+1) 安装 BepInEx 5 (x64)（只需一次）
+   - 从 https://github.com/BepInEx/BepInEx/releases 下载 BepInEx_win_x64_5.4.x.zip
+   - 将压缩包内的全部内容解压到游戏文件夹，与 "Going Medieval.exe" 放在一起
+     （通常是 C:\Program Files (x86)\Steam\steamapps\common\Going Medieval）
+   - 启动一次游戏，然后退出。
+
+2) 安装插件
+   简单方法：双击本文件夹中的 Install-GodMode-Plugin.cmd。
+   手动方法：将本文件夹中的 "BepInEx" 文件夹复制到游戏文件夹并合并
+             （DLL 最终应位于
+             Going Medieval\BepInEx\plugins\GoingMedievalGodMode\GoingMedievalGodMode.dll）。
+
+   本创意工坊文件夹位于：
+   Steam\steamapps\workshop\content\1029780\3844536062\
+
+3) 开始游戏
+   - 游戏语言设为中文时，模组会自动显示中文。
+   - 载入定居点，按 F8 键或点击“上帝模式”按钮。
+   - “选项 > 游戏 > 上帝模式界面”可开启或关闭整个界面（默认按键 F9）。
+
+更新：创意工坊更新后，请先关闭游戏，再重新运行 Install-GodMode-Plugin.cmd。
+卸载：powershell -ExecutionPolicy Bypass -File Install-GodMode-Plugin.ps1 -Uninstall
+      （或删除 Going Medieval\BepInEx\plugins\GoingMedievalGodMode）。
+
+存档安全：本插件不会在存档中添加任何自定义数据。移除本插件或 BepInEx 后，
+存档仍可正常加载。只有“忽略结构稳定”（默认关闭）可能留下缺少支撑的建筑，
+这些建筑之后可能会坍塌。
+
+翻译有误？欢迎在创意工坊留言指正。请不要重新上传本模组。

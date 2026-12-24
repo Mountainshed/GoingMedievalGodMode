@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using GoingMedievalGodMode.Core;
 using GoingMedievalGodMode.Features.Settlers;
 using GoingMedievalGodMode.Features.Spawn;
 using NSMedieval.Model;
 using NSMedieval.State;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.UI.Tabs
 {
@@ -16,7 +18,7 @@ namespace GoingMedievalGodMode.UI.Tabs
         private float nextRefresh;
         private int selectedId = -1; // -1 = all settlers
         private Vector2 settlerScroll;
-        private string result;
+        private Phrase result;
 
         private List<Animal> animals;
         private Animal selectedAnimal;
@@ -25,7 +27,7 @@ namespace GoingMedievalGodMode.UI.Tabs
         private int animalCount = 1;
         private bool animalTame = true;
 
-        public string Title => "Settlers";
+        public string Title => T("Settlers");
 
         public void Draw()
         {
@@ -61,21 +63,21 @@ namespace GoingMedievalGodMode.UI.Tabs
         {
             if (selectedId == -1)
             {
-                return $"all {settlers.Count} settlers";
+                return T("all {0} settlers", settlers.Count);
             }
-            return settlers.FirstOrDefault(s => s.UniqueId == selectedId)?.GetFullName() ?? "selected settler";
+            return settlers.FirstOrDefault(s => s.UniqueId == selectedId)?.GetFullName() ?? T("selected settler");
         }
 
         private void DrawTargets()
         {
-            GUILayout.Label("Apply to", Styles.SectionTitle);
+            GUILayout.Label(T("Apply to"), Styles.SectionTitle);
             if (settlers.Count == 0)
             {
-                GUILayout.Label("No settlers found on this map.", Styles.MutedLabel);
+                GUILayout.Label(T("No settlers found on this map."), Styles.MutedLabel);
                 return;
             }
             settlerScroll = GUILayout.BeginScrollView(settlerScroll, Styles.Box, GUILayout.Height(Mathf.Min(112f, 34f + 30f * Mathf.Ceil((settlers.Count + 1) / 4f))));
-            var labels = new List<string> { $"All settlers ({settlers.Count})" };
+            var labels = new List<string> { T("All settlers ({0})", settlers.Count) };
             labels.AddRange(settlers.Select(s => s.GetFullName()));
             var index = selectedId == -1 ? 0 : 1 + settlers.FindIndex(s => s.UniqueId == selectedId);
             var picked = GUILayout.SelectionGrid(Mathf.Max(0, index), labels.ToArray(), 4, Styles.TabOff);
@@ -89,51 +91,51 @@ namespace GoingMedievalGodMode.UI.Tabs
         private void DrawActions()
         {
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Heal Wounds & Ailments", Styles.Button, GUILayout.Height(28)))
+            if (GUILayout.Button(T("Heal Wounds & Ailments"), Styles.Button, GUILayout.Height(28)))
             {
                 var n = SettlerFeatures.Heal(Targets());
-                result = $"Healed {n} settler(s). Wounds close on the next game tick (game must be unpaused).";
+                result = new Phrase("Healed {0} settler(s). Wounds close on the next game tick (game must be unpaused).", n);
                 Log(result);
             }
-            if (GUILayout.Button("Max Needs & Mood", Styles.Button, GUILayout.Height(28)))
+            if (GUILayout.Button(T("Max Needs & Mood"), Styles.Button, GUILayout.Height(28)))
             {
                 var n = SettlerFeatures.MaxNeeds(Targets());
-                result = $"Refilled needs and mood for {n} settler(s).";
+                result = new Phrase("Refilled needs and mood for {0} settler(s).", n);
                 Log(result);
             }
-            if (GUILayout.Button("Max All Skills", Styles.Button, GUILayout.Height(28)))
+            if (GUILayout.Button(T("Max All Skills"), Styles.Button, GUILayout.Height(28)))
             {
                 var targets = Targets();
                 SettlerFeatures.MaxAllSkills(targets);
-                result = $"Maxed every skill for {targets.Count} settler(s).";
+                result = new Phrase("Maxed every skill for {0} settler(s).", targets.Count);
                 Log(result);
             }
             GUILayout.EndHorizontal();
-            GUILayout.Label($"Buttons apply to: {TargetLabel()}", Styles.MutedLabel);
-            if (!string.IsNullOrEmpty(result))
+            GUILayout.Label(T("Buttons apply to: {0}", TargetLabel()), Styles.MutedLabel);
+            if (result != null)
             {
-                GUILayout.Label(result, Styles.MutedLabel);
+                GUILayout.Label(result.Shown, Styles.MutedLabel);
             }
         }
 
         private static void DrawToggles()
         {
-            GUILayout.Label("Colony-wide toggles", Styles.SectionTitle);
+            GUILayout.Label(T("Colony-wide toggles"), Styles.SectionTitle);
             GUILayout.BeginVertical(Styles.Box);
-            BuildTab.CheatToggle(SettlerFeatures.InvincibleCheat, "God Stats / Invincibility",
-                "All your settlers take no combat damage, cannot die, and are healed continuously.");
-            BuildTab.CheatToggle(SettlerFeatures.FreezeNeedsCheat, "Freeze Needs & Mood at Max",
-                "Keeps sleep, food, faith, entertainment, comfort and mood topped up for every settler.");
-            BuildTab.CheatToggle(SettlerFeatures.NoXpCapCheat, "Remove Daily XP Cap",
-                "Settlers keep earning full XP all day. Normally XP drops to 10% once a skill's daily cap is reached.");
-            BuildTab.CheatToggle(SettlerFeatures.InstantCraftCheat, "Instant Crafting / Production",
-                "Workbench jobs complete almost instantly (production speed x1000). Settlers still fetch ingredients.");
+            BuildTab.CheatToggle(SettlerFeatures.InvincibleCheat, T("God Stats / Invincibility"),
+                T("All your settlers take no combat damage, cannot die, and are healed continuously."));
+            BuildTab.CheatToggle(SettlerFeatures.FreezeNeedsCheat, T("Freeze Needs & Mood at Max"),
+                T("Keeps sleep, food, faith, entertainment, comfort and mood topped up for every settler."));
+            BuildTab.CheatToggle(SettlerFeatures.NoXpCapCheat, T("Remove Daily XP Cap"),
+                T("Settlers keep earning full XP all day. Normally XP drops to 10% once a skill's daily cap is reached."));
+            BuildTab.CheatToggle(SettlerFeatures.InstantCraftCheat, T("Instant Crafting / Production"),
+                T("Workbench jobs complete almost instantly (production speed x1000). Settlers still fetch ingredients."));
             GUILayout.EndVertical();
         }
 
         private void DrawSkills()
         {
-            GUILayout.Label($"Skills — {TargetLabel()}", Styles.SectionTitle);
+            GUILayout.Label(T("Skills — {0}", TargetLabel()), Styles.SectionTitle);
             GUILayout.BeginVertical(Styles.Box);
             var targets = Targets();
             var single = targets.Count == 1 ? targets[0] : null;
@@ -141,8 +143,8 @@ namespace GoingMedievalGodMode.UI.Tabs
             {
                 GUILayout.BeginHorizontal();
                 var max = SettlerFeatures.MaxSkillLevel(skill);
-                var levelText = single != null ? $"{single.GetSkillLevel(skill)} / {max}" : $"max {max}";
-                GUILayout.Label(ItemCatalog.Prettify(skill.ToString()), Styles.Label, GUILayout.Width(150));
+                var levelText = single != null ? $"{single.GetSkillLevel(skill)} / {max}" : T("max {0}", max);
+                GUILayout.Label(GameNames.Skill(skill), Styles.Label, GUILayout.Width(150));
                 GUILayout.Label(levelText, Styles.MutedLabel, GUILayout.Width(80));
                 if (GUILayout.Button("-5", Styles.Button, GUILayout.Width(40)))
                 {
@@ -160,7 +162,7 @@ namespace GoingMedievalGodMode.UI.Tabs
                 {
                     SettlerFeatures.SetSkill(targets, skill, l => l + 5);
                 }
-                if (GUILayout.Button("Max", Styles.Button, GUILayout.Width(50)))
+                if (GUILayout.Button(T("Max"), Styles.Button, GUILayout.Width(50)))
                 {
                     SettlerFeatures.SetSkill(targets, skill, _ => int.MaxValue);
                 }
@@ -171,16 +173,16 @@ namespace GoingMedievalGodMode.UI.Tabs
 
         private void DrawSpawning()
         {
-            GUILayout.Label("Spawn creatures", Styles.SectionTitle);
+            GUILayout.Label(T("Spawn creatures"), Styles.SectionTitle);
             GUILayout.BeginVertical(Styles.Box);
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("New settler (random traits)", Styles.Label, GUILayout.Width(200));
-            if (GUILayout.Button("At Cursor", Styles.Button))
+            GUILayout.Label(T("New settler (random traits)"), Styles.Label, GUILayout.Width(200));
+            if (GUILayout.Button(T("At Cursor"), Styles.Button))
             {
-                Spawner.BeginPlacement("New settler", SettlerFeatures.SpawnSettler);
+                Spawner.BeginPlacement(new Phrase("New settler"), SettlerFeatures.SpawnSettler);
             }
-            if (GUILayout.Button("At Camera Center", Styles.Button))
+            if (GUILayout.Button(T("At Camera Center"), Styles.Button))
             {
                 Spawner.RunAtCameraCenter(SettlerFeatures.SpawnSettler);
             }
@@ -189,10 +191,10 @@ namespace GoingMedievalGodMode.UI.Tabs
             GUILayout.Space(6);
             animals = animals ?? SettlerFeatures.Animals();
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Animal", Styles.Label, GUILayout.Width(60));
+            GUILayout.Label(T("Animal"), Styles.Label, GUILayout.Width(60));
             animalSearch = GUILayout.TextField(animalSearch ?? string.Empty, 32, Styles.TextField, GUILayout.Width(170));
-            animalTame = GUILayout.Toggle(animalTame, " Tame (domestic)", Styles.Toggle, GUILayout.Width(150));
-            GUILayout.Label("Count", Styles.Label, GUILayout.Width(45));
+            animalTame = GUILayout.Toggle(animalTame, " " + T("Tame (domestic)"), Styles.Toggle, GUILayout.Width(150));
+            GUILayout.Label(T("Count"), Styles.Label, GUILayout.Width(45));
             if (GUILayout.Button("-", Styles.Button, GUILayout.Width(26)))
             {
                 animalCount = Mathf.Max(1, animalCount - 1);
@@ -222,24 +224,24 @@ namespace GoingMedievalGodMode.UI.Tabs
             var animal = selectedAnimal;
             var count = animalCount;
             var tame = animalTame;
-            if (GUILayout.Button(animal != null ? $"Spawn {SettlerFeatures.AnimalName(animal)} at Cursor" : "Pick an animal", Styles.Button))
+            if (GUILayout.Button(animal != null ? T("Spawn {0} at Cursor", SettlerFeatures.AnimalName(animal)) : T("Pick an animal"), Styles.Button))
             {
-                Spawner.BeginPlacement($"{count} × {SettlerFeatures.AnimalName(animal)}", p => SettlerFeatures.SpawnAnimal(animal, count, tame, p), animal.GetID());
+                Spawner.BeginPlacement(new Phrase("{0} × {1}", count, SettlerFeatures.AnimalPhrase(animal)), p => SettlerFeatures.SpawnAnimal(animal, count, tame, p), animal.GetID());
             }
-            if (GUILayout.Button("At Camera Center", Styles.Button, GUILayout.Width(150)))
+            if (GUILayout.Button(T("At Camera Center"), Styles.Button, GUILayout.Width(150)))
             {
                 Spawner.RunAtCameraCenter(p => SettlerFeatures.SpawnAnimal(animal, count, tame, p));
             }
             GUILayout.EndHorizontal();
             GUI.enabled = true;
 
-            if (!string.IsNullOrEmpty(Spawner.LastMessage))
+            if (Spawner.LastMessage != null)
             {
-                GUILayout.Label(Spawner.LastMessage, Styles.MutedLabel);
+                GUILayout.Label(Spawner.LastMessage.Shown, Styles.MutedLabel);
             }
             GUILayout.EndVertical();
         }
 
-        private static void Log(string message) => Plugin.Log.LogInfo($"[Settlers] {message}");
+        private static void Log(Phrase message) => Plugin.Log.LogInfo($"[Settlers] {message}");
     }
 }

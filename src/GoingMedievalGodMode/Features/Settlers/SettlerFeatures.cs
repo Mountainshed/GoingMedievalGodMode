@@ -16,6 +16,7 @@ using NSMedieval.StatsSystem;
 using NSMedieval.Types;
 using NSMedieval.UI.Utils;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.Features.Settlers
 {
@@ -62,13 +63,13 @@ namespace GoingMedievalGodMode.Features.Settlers
 
         public static void Register()
         {
-            InvincibleCheat = CheatRegistry.Register(new DelegateCheat("settlers.invincible", "Invincible",
+            InvincibleCheat = CheatRegistry.Register(new DelegateCheat("settlers.invincible", N("Invincible"),
                 () => Invincible, v => Invincible = v));
-            FreezeNeedsCheat = CheatRegistry.Register(new DelegateCheat("settlers.freeze", "Needs Frozen",
+            FreezeNeedsCheat = CheatRegistry.Register(new DelegateCheat("settlers.freeze", N("Needs Frozen"),
                 () => FreezeNeeds, v => FreezeNeeds = v));
-            NoXpCapCheat = CheatRegistry.Register(new DelegateCheat("settlers.xpcap", "No XP Cap",
+            NoXpCapCheat = CheatRegistry.Register(new DelegateCheat("settlers.xpcap", N("No XP Cap"),
                 () => NoXpCap, v => NoXpCap = v));
-            InstantCraftCheat = CheatRegistry.Register(new DelegateCheat("settlers.craft", "Instant Craft",
+            InstantCraftCheat = CheatRegistry.Register(new DelegateCheat("settlers.craft", N("Instant Craft"),
                 () => Game.TryGet<ProductionManager>(out var p) && p.GlobalSpeedMultiplier >= InstantCraftMultiplier,
                 v =>
                 {
@@ -208,14 +209,14 @@ namespace GoingMedievalGodMode.Features.Settlers
             {
                 if (!Game.TryGet<WorkerGenerator>(out var generator) || !Game.TryGet<WorkerController>(out var controller))
                 {
-                    Spawner.ReportExternal(false, "Settler spawning is not available right now.");
+                    Spawner.ReportExternal(false, new Phrase("Settler spawning is not available right now."));
                     return false;
                 }
                 var humanoid = generator.GenerateWorker();
                 humanoid.UpdatePosition(position);
                 controller.CreateWorker(humanoid);
                 StartAgentSoon(() => humanoid.GetGoapAgent()?.StartTicker());
-                Spawner.ReportExternal(true, $"New settler {humanoid.GetFullName()} arrived at {position.x:0},{position.y:0},{position.z:0}");
+                Spawner.ReportExternal(true, new Phrase("New settler {0} arrived at {1:0},{2:0},{3:0}", humanoid.GetFullName(), position.x, position.y, position.z));
                 return true;
             }, false);
         }
@@ -235,13 +236,20 @@ namespace GoingMedievalGodMode.Features.Settlers
             return string.IsNullOrWhiteSpace(text) ? ItemCatalog.Prettify(animal.GetID()) : text;
         }
 
+        /// <summary>The animal's name for the screen, with an English one for the log.</summary>
+        public static Phrase AnimalPhrase(Animal animal)
+        {
+            var name = AnimalName(animal);
+            return Phrase.Name(IsTranslated ? ItemCatalog.Prettify(animal.GetID()) : name, name);
+        }
+
         public static bool SpawnAnimal(Animal animal, int count, bool domestic, Vector3 position)
         {
             return Safe.Run("Settlers.SpawnAnimal", () =>
             {
                 if (animal == null || !Game.TryGet<AnimalManager>(out var animals))
                 {
-                    Spawner.ReportExternal(false, "Pick an animal first.");
+                    Spawner.ReportExternal(false, new Phrase("Pick an animal first."));
                     return false;
                 }
                 var adultPhase = animal.LifePhases.Count - 1;
@@ -252,7 +260,7 @@ namespace GoingMedievalGodMode.Features.Settlers
                         domestic ? AnimalType.Domestic : AnimalType.Wild);
                     StartAgentSoon(() => spawned?.GetGoapAgent()?.StartTicker());
                 }
-                Spawner.ReportExternal(true, $"Spawned {count} × {AnimalName(animal)} ({(domestic ? "tame" : "wild")})");
+                Spawner.ReportExternal(true, new Phrase("Spawned {0} × {1} ({2})", count, AnimalPhrase(animal), new Phrase(domestic ? N("tame") : N("wild"))));
                 return true;
             }, false);
         }

@@ -4,6 +4,7 @@ using GoingMedievalGodMode.Config;
 using GoingMedievalGodMode.Core;
 using GoingMedievalGodMode.UI.Tabs;
 using UnityEngine;
+using static GoingMedievalGodMode.Core.Lang;
 
 namespace GoingMedievalGodMode.UI
 {
@@ -46,8 +47,10 @@ namespace GoingMedievalGodMode.UI
             CreateTabs();
         }
 
-        private void CreateTabs()
+        /// <summary>Fresh tabs also show their names and lists in the current language.</summary>
+        public void CreateTabs()
         {
+            settingsTab?.CancelRebind();
             settingsTab = new SettingsTab(this);
             tabs = new List<ITab>
             {
@@ -216,7 +219,7 @@ namespace GoingMedievalGodMode.UI
         private void DrawHeader()
         {
             GUILayout.BeginHorizontal(Styles.Header, GUILayout.Height(HeaderHeight));
-            GUILayout.Label("GOD MODE", Styles.Title, GUILayout.ExpandWidth(true));
+            GUILayout.Label(T("GOD MODE"), Styles.Title, GUILayout.ExpandWidth(true));
             if (GUILayout.Button(collapsed ? "+" : "-", Styles.Button, GUILayout.Width(28)))
             {
                 collapsed = !collapsed;
@@ -234,23 +237,23 @@ namespace GoingMedievalGodMode.UI
             GUILayout.BeginHorizontal(Styles.Box);
             if (Features.Spawn.Spawner.PlacementActive)
             {
-                GUILayout.Label("Placing: " + Features.Spawn.Spawner.PlacementLabel, Styles.Badge, GUILayout.ExpandWidth(false));
+                GUILayout.Label(T("Placing: {0}", Features.Spawn.Spawner.PlacementLabel.Shown), Styles.Badge, GUILayout.ExpandWidth(false));
             }
             if (active.Count == 0)
             {
-                GUILayout.Label("No god-mode toggles active", Styles.MutedLabel, GUILayout.ExpandWidth(true));
+                GUILayout.Label(T("No god-mode toggles active"), Styles.MutedLabel, GUILayout.ExpandWidth(true));
             }
             else
             {
                 foreach (var cheat in active)
                 {
-                    GUILayout.Label(cheat.Badge, Styles.Badge, GUILayout.ExpandWidth(false));
+                    GUILayout.Label(T(cheat.Badge), Styles.Badge, GUILayout.ExpandWidth(false));
                 }
                 GUILayout.FlexibleSpace();
             }
 
             GUI.enabled = active.Count > 0;
-            if (GUILayout.Button("Disable All Active Toggles", Styles.DangerButton, GUILayout.Width(200)))
+            if (GUILayout.Button(T("Disable All Active Toggles"), Styles.DangerButton, GUILayout.Width(200)))
             {
                 CheatRegistry.DisableAll();
             }
