@@ -2,11 +2,6 @@
 
 The Simplified Chinese page is in [WORKSHOP_DESCRIPTION.zh-CN.md](WORKSHOP_DESCRIPTION.zh-CN.md).
 
-Draft line for the English page, to go below the "Ultra-Cheap Colony" line near the top once approved (not in the text below yet, which is
-what is live):
-
-> [b]简体中文 is built in.[/b] The mod is shown in Chinese when the game is set to Chinese. Please don't re-upload this mod or a translation of it.
-
 Paste everything inside the code block below into the Workshop item's description. Steam uses BBCode, not Markdown.
 The Workshop ID (3844536062) is already filled in below.
 
@@ -16,6 +11,8 @@ The Workshop ID (3844536062) is already filled in below.
 A complete god-mode toolkit with its own in-game window: build instantly, spawn anything, keep your settlers immortal, unlock research, and control seasons, weather, events and game speed.
 
 [i]Don't want to install BepInEx?[/i] Try the one-click lite version, [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3844617801]Ultra-Cheap Colony[/url].
+
+[b]简体中文 is built in.[/b] The mod is shown in Chinese when the game is set to Chinese. Please don't re-upload this mod or a translation of it.
 
 [b][u]This is a BepInEx code plugin.[/u][/b] Going Medieval's built-in Workshop loader only loads JSON data, so this item delivers the plugin files and you install them with one click (see Installation). [b]BepInEx 5 (x64) is required.[/b]
 

@@ -1,6 +1,6 @@
 # Steam Workshop page in Simplified Chinese
 
-Draft, not on Steam yet. To add it by hand: Edit title & description, choose **简体中文** as the language, then paste the title and everything
+Live on the item since the internal version 1.0.4. To change it by hand: Edit title & description, choose **简体中文** as the language, then paste the title and everything
 inside the code block. The English page stays as it is. Steam's limits are 128 bytes for the title and 8000 for the description; a Chinese
 character counts as 3.
 
