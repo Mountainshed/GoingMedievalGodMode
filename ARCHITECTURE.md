@@ -6,7 +6,7 @@ Milestone 1 output. Everything below was verified against the installed game, no
 |---|---|
 | Install | `C:\Program Files (x86)\Steam\steamapps\common\Going Medieval` |
 | Engine | Unity **2022.3.62f2**, **Mono** scripting backend (`MonoBleedingEdge`, `Going Medieval_Data\Managed`) |
-| Game build string | `1.2.20` (from `globalgamemanagers`); hooks re-checked against `1.2.30` |
+| Game build string | `1.2.20` (from `globalgamemanagers`); hooks re-checked against `1.2.30`; every game reference checked against the `1.3.01` test branch |
 | Main assembly | `Assembly-CSharp.dll` (8.8 MB, 5,981 types; root namespace `NSMedieval`, base libs `NSEipix.*`) |
 | Mod loader | BepInEx **5.4.23.6 win_x64** (installed into the game folder during Milestone 1) |
 | Target framework | `net472` / netstandard2.1-compatible Mono profile; C# `latest` language version |

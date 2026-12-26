@@ -1,3 +1,6 @@
+using System.Linq;
+using System.Reflection;
+using System.Runtime.ExceptionServices;
 using GoingMedievalGodMode.Core;
 using GoingMedievalGodMode.UI;
 using NSMedieval;
@@ -101,11 +104,42 @@ namespace GoingMedievalGodMode.Features.Spawn
             }
             else
             {
-                piles.SpawnPile(new ResourceInstance(res, amount), position);
+                SpawnPile(piles, new ResourceInstance(res, amount), position);
             }
 
             LastMessage = new Phrase("Spawned {0} × {1} ({2}) at {3:0},{4:0},{5:0}", amount, name, res.GetID(), position.x, position.y, position.z);
             return true;
+        }
+
+        // The game adds optional parameters to this method between versions (1.3 added skipSpawnParticles). A compiled
+        // call names every parameter, so it would only work on the version it was built against. Looked up instead.
+        private static readonly MethodInfo SpawnPileMethod = typeof(ResourcePileManager)
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .FirstOrDefault(m =>
+            {
+                var p = m.GetParameters();
+                return m.Name == nameof(ResourcePileManager.SpawnPile) && p.Length >= 2 && p[0].ParameterType == typeof(ResourceInstance) &&
+                       p[1].ParameterType == typeof(Vector3) && p.Skip(2).All(x => x.HasDefaultValue);
+            });
+
+        /// <summary>Calls the game's own SpawnPile, leaving every optional parameter at the game's default.</summary>
+        private static void SpawnPile(ResourcePileManager piles, ResourceInstance resource, Vector3 position)
+        {
+            if (SpawnPileMethod == null)
+            {
+                throw new System.MissingMethodException(nameof(ResourcePileManager), nameof(ResourcePileManager.SpawnPile));
+            }
+            var args = SpawnPileMethod.GetParameters().Select(p => p.HasDefaultValue ? p.DefaultValue : null).ToArray();
+            args[0] = resource;
+            args[1] = position;
+            try
+            {
+                SpawnPileMethod.Invoke(piles, args);
+            }
+            catch (TargetInvocationException e) when (e.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(e.InnerException).Throw(); // log the game's own error, not the wrapper
+            }
         }
 
         // ----- Placement mode -----
